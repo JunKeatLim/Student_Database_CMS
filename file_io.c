@@ -70,5 +70,7 @@ int file_io_read_CMS_data(Student *student, FILE *db_file){
         return 1;
     }
 
+    printf("%s %s %s %f", student->ID, student->name, student->programme, student->mark);
+
     return 0; // success
 }

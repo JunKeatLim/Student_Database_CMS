@@ -5,7 +5,7 @@
 #include "database.h"
 FILE* open_database_file();
 
-int show_database_summary(StudentTable *student_table);
+StudentSummary show_database_summary(StudentTable *student_table);
 
 
 

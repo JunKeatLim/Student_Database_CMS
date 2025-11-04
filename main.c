@@ -82,9 +82,19 @@ int main(){
 
             if (strstr(cmd, "SUMMARY")){
                 printf("show the summary\n");
-                if(show_database_summary(&student_table)){
-                    printf("An error occured \n");
-                };
+                // if(show_database_summary(&student_table)){
+                //     printf("An error occured \n");
+                // };
+
+                StudentSummary student_summary = show_database_summary(&student_table);
+
+                printf("CMS: "COLOR_GREEN "SHOW SUMMARY SUCCESS" COLOR_RESET "\n");
+                printf("Total number of students currently: %d\n", student_table.row_count);
+                printf("Average mark of students: %f\n", student_summary.average_student_mark);
+                printf("Student with highest mark: %s scored %.2f\n", student_summary.highest_student.name, student_summary.highest_student.mark);
+                printf("Student with lowest mark: %s scored %.2f\n", student_summary.lowest_student.name, student_summary.lowest_student.mark);
+                // Highest and lowest mark ( with student names)
+
 
             }
 

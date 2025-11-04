@@ -21,6 +21,12 @@ typedef struct StudentTable{
     Student* students;
 } StudentTable;
 
+typedef struct StudentSummary{
+    float average_student_mark;
+    Student highest_student;
+    Student lowest_student;
+} StudentSummary;
+// FYI we probably need to consider what if there are multiple students with the same highest mark.
 
 // Initialization of data structures
 int init_student_table(StudentTable *student_table);
@@ -39,9 +45,9 @@ int add_student_to_student_table(StudentTable *student_table, Student new_studen
 // Functions for SHOW SUMMARY
 //int calculate_total_number_of_students(StudentTable *student_table);
 
-int calculate_average_mark_of_students(StudentTable *student_table);
+float calculate_average_marks_of_students(StudentTable *student_table);
 
-int calculate_highest_and_lowest_mark_of_students(StudentTable *student_table);
+void calculate_highest_and_lowest_mark_of_students(StudentTable *student_table, int *high_idx, int *low_idx);
 
 
 

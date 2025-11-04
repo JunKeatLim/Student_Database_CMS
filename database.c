@@ -1,8 +1,7 @@
-#include "database.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "database.h"
 
 
 // contains the data structures for the database
@@ -63,3 +62,41 @@ void free_student_table(StudentTable *student_table){
 
 
 
+float calculate_average_marks_of_students(StudentTable *student_table){
+
+
+    // Error validate this please
+    float avg_student_mark = 0.0;
+
+    for (int i = 0; i < student_table->row_count; i++){
+
+        avg_student_mark += student_table->students[i].mark;
+        printf("\n%s %.2f\n",student_table->students[i].name, student_table->students[i].mark);
+
+    }
+
+    return avg_student_mark / student_table->row_count;
+
+}
+
+
+void calculate_highest_and_lowest_mark_of_students(StudentTable *student_table, int *high_idx, int *low_idx){
+
+    *high_idx = 0;
+    *low_idx = 0;
+
+    for (int i = 0; i < student_table->row_count; i++){
+
+        if (student_table->students[i].mark > student_table->students[*high_idx].mark){
+            *high_idx = i;
+        }
+
+        if (student_table->students[i].mark < student_table->students[*low_idx].mark){
+            *low_idx = i;
+        }
+
+    }
+
+
+
+}
