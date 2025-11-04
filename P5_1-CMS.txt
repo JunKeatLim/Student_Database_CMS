@@ -1,5 +1,5 @@
-Database Name: Sample-CMS
-Authors: Assistant Prof Oran Zane Devilly
+Database Name: P5_1-CMS.txt
+Authors: Erfan, Chee Long, Joel, Jia Rong, Jun Keat
 
 Table Name: StudentRecords
 ID	Name		Programme		Mark
