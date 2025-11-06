@@ -5,6 +5,8 @@
 #include "file_io.h"
 #include "utils.h"
 #include "commands.h"
+#include "constants.h"
+
 
 int main(){
 
@@ -21,6 +23,7 @@ int main(){
     // Don't initialize metadata db , initialize when you do command OPEN
     DatabaseMetaData db_metadata;
     StudentTable student_table;
+    HashTable student_hash_table;
     //file_io_read_CMS_metadata(&db_metadata);
     //printf("%s\n", db_metadata.name_of_database);
     //printf("%s\n",db_metadata.name_of_team);
@@ -60,10 +63,15 @@ int main(){
 
             file_io_read_CMS_metadata(&db_metadata,database_file_ptr);
             
-
+            // At this piece of code , we will initialize all the datastructures since we opened the file
             if (init_student_table(&student_table)){
                 perror("Error: failed to initialize student table\n");
             }
+
+            if (init_hash_table(&student_hash_table)){
+                perror("Error: Failed to initialize student hashtable.\n");
+            }
+
             
             Student temp_student;
             // need to modify file_io_read_cms_data
@@ -71,8 +79,28 @@ int main(){
                 if (add_student_to_student_table(&student_table, temp_student) != 0){
                     printf("CMS: Failed to add student - error.\n");
                 }
+
+                int student_index = student_table.row_count - 1;
+                
+                if (insert_student_into_hashentry(temp_student.ID, student_index, &student_hash_table) != 0){
+                    printf("CMS: Failed to add student to hash table.\n");
+                }
+
+                
             }
 
+            // testing the hash map to see if i can access it
+            printf("\n\n\n\n\n%d %d %d\n", student_hash_table.count, student_hash_table.prime_index, student_hash_table.size);
+            // int index = hash_function_fnv1a("2304567") % student_hash_table.size;
+            // printf("%d\n",index);
+            printf("The ID accessed from the hashtable using the hash function value. %s\n",student_hash_table.hash_entries_buckets[6]->ID);
+            printf("Testing for Joshua Chen ID: %d\n", query_student_from_hashmap("2301234",&student_hash_table));
+            printf("Testing for John Levoy ID: %d\n", query_student_from_hashmap("2201234",&student_hash_table)); // shld print 1;
+            printf("Testing for Issac Teo ID: %d\n", query_student_from_hashmap("2304567",&student_hash_table)); 
+            
+
+
+            printf("It should be ID 2304567\n");
             printf("CMS: "COLOR_GREEN"The database file is successfully opened."COLOR_RESET);
         }
 

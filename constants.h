@@ -1,0 +1,30 @@
+#ifndef CONSTANTS_H
+#define CONSTANTS_H
+
+// ANSI COLOR CODES FOR CLI
+#define COLOR_RED     "\033[1;31m"
+#define COLOR_GREEN   "\033[1;32m"
+#define COLOR_YELLOW  "\033[1;33m"
+#define COLOR_RESET "\033[0m"
+
+
+
+// DATABASE CONSTANTS
+#define MIN_MARK 0.0
+#define MAX_MARK 100.0
+
+
+
+#define MAX_NAME_LENGTH 50
+#define MAX_PROGRAMME_LENGTH 50
+
+
+#define GROWTH_FACTOR 2 // for dynamic array resizing
+
+
+// CLI CONSTANTS
+#define MAX_COMMAND_LENGTH 70
+
+
+
+#endif

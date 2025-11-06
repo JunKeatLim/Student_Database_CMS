@@ -7,7 +7,7 @@
 
 // util functions
 
-void print_declaration_of_non_plagiarism(){
+void print_declaration_of_non_plagiarism(void){
     
 
     printf("                       DECLARATION                            \n");

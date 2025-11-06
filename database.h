@@ -1,5 +1,7 @@
+#include "constants.h"
 #ifndef DATABASE_H
 #define DATABASE_H
+#include <stdint.h>
 
 typedef struct DatabaseMetaData {
     char name_of_database[20]; // data should be P5_1-CMS.txt // For the CLI name
@@ -10,8 +12,8 @@ typedef struct DatabaseMetaData {
 
 typedef struct Student{
     char ID[20];
-    char name[50];
-    char programme[50];
+    char name[MAX_NAME_LENGTH];
+    char programme[MAX_PROGRAMME_LENGTH];
     float mark;
 } Student;
 
@@ -26,6 +28,47 @@ typedef struct StudentSummary{
     Student highest_student;
     Student lowest_student;
 } StudentSummary;
+
+
+// Advanced data structures to implement if i have the time
+
+// Hashmap for look ups
+// Binary search tree for sorting and ranges
+
+// Hash Table section
+
+typedef struct HashEntry {
+    char ID[20];   // Student ID
+    int value;  // Array Index in StudentTable
+    struct HashEntry* next;   // For collision chaining
+}HashEntry;
+
+typedef struct HashTable{
+    HashEntry **hash_entries_buckets;
+    int size;
+    int count;
+    int prime_index; // Index into PRIME_SIZES for dynamic resizing
+}HashTable;
+
+
+
+int init_hash_table(HashTable *hash_table);
+
+#define FNV_PRIME 2166136261U
+#define FNV_OFFSET 16777619U
+
+
+uint32_t hash_function_fnv1a(char *student_id);
+
+int insert_student_into_hashentry(char *student_ID, int student_index, HashTable *student_hash_table);
+
+int delete_student_from_hashtable(char *student_ID, HashTable *student_hash_table);
+
+void resize_hashtable(HashTable *hash_table);
+
+int query_student_from_hashmap(char *student_ID, HashTable *student_hash_table);
+
+// End of hashtable section
 // FYI we probably need to consider what if there are multiple students with the same highest mark.
 
 // Initialization of data structures
@@ -51,11 +94,5 @@ void calculate_highest_and_lowest_mark_of_students(StudentTable *student_table, 
 
 
 
-
-
-// Advanced data structures to implement if i have the time
-
-// Hashmap for look ups
-// Binary search tree for sorting and ranges
 
 #endif

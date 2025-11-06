@@ -2,6 +2,8 @@
 	"files.associations": {
 		"*.ejs": "html",
 		"string.h": "c",
-		"stdio.h": "c"
+		"stdio.h": "c",
+		"stddef.h": "c",
+		"constants.h": "c"
 	}
 }

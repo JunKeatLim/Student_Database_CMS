@@ -3,7 +3,7 @@
 #include <string.h>
 #include "file_io.h"
 #include "database.h"
-
+#include <inttypes.h>
 
 // Please write a struct to define the metadata of the database
     
@@ -45,7 +45,7 @@ int file_io_read_CMS_data(Student *student, FILE *db_file){
     
     char student_buffer[255];
     //fp = fopen("P5_1-CMS.txt", "r");
-    printf("Wait I am reading this right now\n");
+
     if(!fgets(student_buffer, sizeof(student_buffer), db_file)){
         return 1;
     }
@@ -70,7 +70,12 @@ int file_io_read_CMS_data(Student *student, FILE *db_file){
         return 1;
     }
 
-    printf("%s %s %s %f", student->ID, student->name, student->programme, student->mark);
+    // check if ID is sanitized
+    for(int i = 0; i < strlen(student->ID); i++){
+        printf("%c\n",student->ID[i]);
+    }
 
+    printf("%s %s %s %f\n", student->ID, student->name, student->programme, student->mark);
+    printf("ID value: %s\nHash function value: %"PRIu32"\n",student->ID, hash_function_fnv1a(student->ID));
     return 0; // success
 }
