@@ -18,12 +18,23 @@
 #define MAX_NAME_LENGTH 50
 #define MAX_PROGRAMME_LENGTH 50
 
-
+// DATA STRUCTURE CONSTANTS
+#define INITIAL_STUDENT_TABLE_CAPACITY 10
 #define GROWTH_FACTOR 2 // for dynamic array resizing
 
 
 // CLI CONSTANTS
 #define MAX_COMMAND_LENGTH 70
+
+// Error handling for the entire CLI application
+typedef enum {
+    
+    CMS_SUCCESS = 0,
+
+    
+
+
+} CMSError;
 
 
 

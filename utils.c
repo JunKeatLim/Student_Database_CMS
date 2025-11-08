@@ -2,14 +2,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "database.h"
 
 
 // util functions
 
 void print_declaration_of_non_plagiarism(void){
     
-
     printf("                       DECLARATION                            \n");
     printf("%s"
         ,"SIT's policy on copying does not allow the students to copy source as\n"
@@ -34,10 +33,20 @@ void print_declaration_of_non_plagiarism(void){
         "5. Jia Rong"
         "\nDate: (please insert the date when you submit your group project)\n"
     );
-    
-   
+}
 
 
 
+void print_mark_info(const char* label, const Student *student, int count){
+
+    if (count == 1) {
+        printf("%s: %s (%.1f)\n", label, student->name, student->mark);
+    } else {
+        printf("%s: %s (%.1f) and %d others\n", label, student->name, student->mark, count - 1);
+    }
 
 }
+
+
+
+

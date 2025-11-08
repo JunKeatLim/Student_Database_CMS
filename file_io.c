@@ -5,11 +5,21 @@
 #include "database.h"
 #include <inttypes.h>
 
-// Please write a struct to define the metadata of the database
     
 // contains the logic for file input and output
-//file_io_read_CMS_metadata(DatabaseMetaData* db_metadata);
 
+
+FILE* open_database_file(){
+    // FYI , make this dynamic in the future
+    // Basically put in a parameter for what file to open to prevent hardcoding
+    FILE *fp = fopen("P5_1-CMS.txt", "r");
+
+    if (fp == NULL){
+        return NULL;
+    }
+
+    return fp;
+}
 
 void file_io_read_CMS_metadata(DatabaseMetaData *db_metadata, FILE *db_file){
 
@@ -71,7 +81,8 @@ int file_io_read_CMS_data(Student *student, FILE *db_file){
     }
 
     // check if ID is sanitized
-    for(int i = 0; i < strlen(student->ID); i++){
+    size_t len = strlen(student->ID);
+    for(size_t i = 0; i < len; i++){
         printf("%c\n",student->ID[i]);
     }
 

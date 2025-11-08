@@ -27,6 +27,8 @@ typedef struct StudentSummary{
     float average_student_mark;
     Student highest_student;
     Student lowest_student;
+    int highest_count;
+    int lowest_count;
 } StudentSummary;
 
 
@@ -88,11 +90,9 @@ int add_student_to_student_table(StudentTable *student_table, Student new_studen
 // Functions for SHOW SUMMARY
 //int calculate_total_number_of_students(StudentTable *student_table);
 
-float calculate_average_marks_of_students(StudentTable *student_table);
-
-void calculate_highest_and_lowest_mark_of_students(StudentTable *student_table, int *high_idx, int *low_idx);
 
 
+StudentSummary show_database_summary(StudentTable *student_table);
 
 
 #endif

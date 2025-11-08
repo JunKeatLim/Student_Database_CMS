@@ -9,6 +9,61 @@ static const int PRIME_SIZES[] = {11, 23, 47, 97, 197, 397, 797, 1597};
 static const int PRIME_SIZES_COUNT = 8;
 
 
+static float calculate_average_marks_of_students(StudentTable *student_table){
+
+    // Error validate this please
+    float avg_student_mark = 0.0;
+
+    for (int i = 0; i < student_table->row_count; i++){
+
+        avg_student_mark += student_table->students[i].mark;
+
+    }
+
+    return avg_student_mark / student_table->row_count;
+
+}
+
+
+static void calculate_highest_and_lowest_mark_of_students(StudentTable *student_table, int *high_idx, int *low_idx, StudentSummary *student_summary){
+
+    float max_mark = student_table->students[0].mark;
+    float min_mark = student_table->students[0].mark;
+
+    int min_count = 1;
+    int max_count = 1;
+
+    *high_idx = 0;
+    *low_idx = 0;
+
+    for (int i = 0; i < student_table->row_count; i++){
+
+        float current_mark = student_table->students[i].mark;
+
+
+        if (current_mark > max_mark){
+            max_mark = current_mark;
+            max_count = 1;
+            *high_idx = i;
+
+        }
+        else if (max_mark == current_mark){
+            max_count++;
+        }
+
+        if (current_mark < min_mark){
+            min_mark = current_mark;
+            min_count = 1;
+            *low_idx = i;
+        }
+        else if (min_mark == current_mark){
+            min_count++;
+        }
+    }
+
+    student_summary->highest_count = max_count;
+    student_summary->lowest_count = min_count;
+}
 
 // contains the data structures for the database
 
@@ -37,7 +92,7 @@ int add_student_to_student_table(StudentTable *student_table, Student new_studen
     if (student_table->row_count >= student_table->capacity){
 
         // Double the the capacity
-        int new_capacity = student_table->capacity * 2;
+        int new_capacity = student_table->capacity * GROWTH_FACTOR;
         Student *new_array = realloc(student_table->students, new_capacity * sizeof(Student));
 
         if (!new_array){
@@ -68,42 +123,31 @@ void free_student_table(StudentTable *student_table){
 
 
 
-float calculate_average_marks_of_students(StudentTable *student_table){
 
 
-    // Error validate this please
-    float avg_student_mark = 0.0;
+StudentSummary show_database_summary(StudentTable *student_table){
 
-    for (int i = 0; i < student_table->row_count; i++){
+    
 
-        avg_student_mark += student_table->students[i].mark;
-        printf("\n%s %.2f\n",student_table->students[i].name, student_table->students[i].mark);
+    StudentSummary student_summary = {0};
+    
 
-    }
-
-    return avg_student_mark / student_table->row_count;
-
-}
-
-
-void calculate_highest_and_lowest_mark_of_students(StudentTable *student_table, int *high_idx, int *low_idx){
-
-    *high_idx = 0;
-    *low_idx = 0;
-
-    for (int i = 0; i < student_table->row_count; i++){
-
-        if (student_table->students[i].mark > student_table->students[*high_idx].mark){
-            *high_idx = i;
-        }
-
-        if (student_table->students[i].mark < student_table->students[*low_idx].mark){
-            *low_idx = i;
-        }
-
-    }
+    // Database layer
+    student_summary.average_student_mark = calculate_average_marks_of_students(student_table);
+    int high_idx;
+    int low_idx;
+    calculate_highest_and_lowest_mark_of_students(student_table, &high_idx, &low_idx, &student_summary);
+    student_summary.highest_student = student_table->students[high_idx];
+    student_summary.lowest_student = student_table->students[low_idx];
+    
+    // if (calculate_average_marks_of_students(student_table, &average_mark)){
+    //     printf("Error in calculate average mark of students");
+    // }
 
 
+    //printf("Average mark of students is %.2f.\n", &average_mark);
+
+    return student_summary;
 
 }
 
