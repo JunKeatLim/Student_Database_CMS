@@ -106,5 +106,10 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table);
 
 StudentSummary show_database_summary(StudentTable *student_table);
 
+void display_all_students(StudentTable *student_table);
+
+void update_student_record(Student *updateStudent);
+
+void delete_student_record(StudentTable *student_table, int* option);
 
 #endif

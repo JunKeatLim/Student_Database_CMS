@@ -453,3 +453,120 @@ int query_student_from_hashmap(char *student_ID, HashTable *student_hash_table){
 
 }
 
+void display_all_students(StudentTable *student_table)
+{
+    printf("\n%-4s %-10s %-20s %-25s %-5s\n",
+            "No.",
+            "ID",
+            "Student Name", 
+            "Programme", 
+            "Mark");
+
+    printf("-------------------------------------------------------------------\n");
+
+    for (int i = 0; i < student_table->row_count; i++) 
+    {
+        printf("%-4d %-10s %-20s %-25s %-5.1f\n",
+            i+1,
+            student_table->students[i].ID,
+            student_table->students[i].name,
+            student_table->students[i].programme,
+            student_table->students[i].mark);
+    }
+}
+
+void update_student_record(Student *updateStudent)
+{
+    _Bool change_run = 1;
+    while (change_run)
+    {
+        char temp_id[256];
+        printf("\nChange ID to (press Enter to keep current): ");
+        fgets(temp_id, sizeof(temp_id), stdin);
+        temp_id[strcspn(temp_id, "\n")] = '\0';
+        if (strlen(temp_id) == 0)
+        {
+            printf("test1\n");
+            break;
+        }
+        else
+        {   
+            printf("test2\n");
+            strcpy(updateStudent->ID, temp_id);
+            change_run = 0;
+        }
+    }
+    change_run = 1;
+    while (change_run)
+    {
+        char temp_name[256];
+        printf("\nChange Name to (press Enter to keep current): ");
+        fgets(temp_name, sizeof(temp_name), stdin);
+        temp_name[strcspn(temp_name, "\n")] = '\0';
+        if (strlen(temp_name) == 0)
+        {
+            printf("test3\n");
+            break;
+        }
+        else
+        {   
+            printf("test4\n");
+            strcpy(updateStudent->name, temp_name);
+            change_run = 0;
+        }
+    }
+    change_run = 1;
+    while (change_run)
+    {
+        char temp_programme[256];
+        printf("\nChange Programme to (press Enter to keep current): ");
+        fgets(temp_programme, sizeof(temp_programme), stdin);
+        temp_programme[strcspn(temp_programme, "\n")] = '\0';
+        if (strlen(temp_programme) == 0)
+        {
+            printf("test5\n");
+            break;
+        }
+        else
+        {   
+            printf("test6\n");
+            strcpy(updateStudent->programme, temp_programme);
+            change_run = 0;
+        }
+    }
+    change_run = 1;
+    while (change_run)
+    {
+        char temp_marks[256];
+        printf("\nChange Marks to (press Enter to keep current): ");
+        fgets(temp_marks, sizeof(temp_marks), stdin);
+        temp_marks[strcspn(temp_marks, "\n")] = '\0';
+        if (strlen(temp_marks) == 0)
+        {
+            printf("test7\n");
+            break;
+        }
+        else
+        {   
+            printf("test8\n");
+            updateStudent->mark = strtof(temp_marks, NULL);
+            change_run = 0;
+        }
+    }
+    printf("\n%s's details\n", updateStudent->name);
+                    printf("%-10s %-20s %-25s %-5.1f\n",
+                        updateStudent->ID,
+                        updateStudent->name,
+                        updateStudent->programme,
+                        updateStudent->mark);
+}
+
+void delete_student_record(StudentTable *student_table, int* option)
+{
+    for (int i = *option-1; i < student_table->row_count - 1; i++) {
+        student_table->students[i] = student_table->students[i + 1];
+    }
+    student_table->row_count--;
+    printf("Delete successful\n");
+}
+

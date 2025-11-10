@@ -91,3 +91,32 @@ int file_io_read_CMS_data(Student *student, FILE *db_file){
     printf("ID value: %s\nHash function value: %"PRIu32"\n",student->ID, hash_function_fnv1a(student->ID));
     return 0; // success
 }
+
+void save_file (StudentTable *table)
+{
+    FILE *fp = fopen("P5_1-CMS.txt", "w");
+    if (!fp) {
+        printf("Error opening file!\n");
+        return;
+    }
+
+    fprintf(fp, "Database Name: P5_1-CMS.txt\n");
+    fprintf(fp, "Authors: Erfan, Chee Long, Joel, Jia Rong, Jun Keat\n");
+    fprintf(fp, "\nTable Name: StudentRecords\n");
+    fprintf(fp, "%s\t%s\t%s\t%s\n", 
+        "ID",
+        "Name",
+        "Programme",
+        "Mark");
+
+    for (int i = 0; i < table->row_count; ++i) {
+        fprintf(fp, "%s\t%s\t%s\t%.1f\n",
+            table->students[i].ID,
+            table->students[i].name,
+            table->students[i].programme,
+            table->students[i].mark);
+    }
+
+    fclose(fp);
+    printf("Database saved successfully.\n");
+}

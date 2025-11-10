@@ -104,11 +104,75 @@ int main(){
 
         // QUERY
 
-        // UPDATE
+        // UPDATE JK
+        if (strcmp(cmd,"UPDATE") == 0)
+        {
+            int option;
+            _Bool update_run = 1;
+            Student updateStudent; 
+            display_all_students(&student_table);
+            while (update_run)
+            {
+                printf("\nSelect a record to update: ");
+                if (scanf("%d", &option) != 1)
+                {
+                    printf("Invalid input, enter a number.\n");
+                    while (getchar() != '\n');
+                    continue;
+                }
+                if (option < 0 || option > student_table.row_count)
+                {
+                    printf("Number out of range, try again.\n");
+                }
+                else
+                {
+                    while (getchar() != '\n');
+                    updateStudent = student_table.students[option-1];
+                    printf("\n%s's details\n", updateStudent.name);
+                    printf("%-10s %-20s %-25s %-5.1f\n",
+                        updateStudent.ID,
+                        updateStudent.name,
+                        updateStudent.programme,
+                        updateStudent.mark);
+                    update_student_record(&student_table.students[option-1]);
+                    update_run = 0;
+                }
+            }
+        }
 
-        // DELETE
-
-        // SAVE
+        // DELETE JK
+        if (strcmp(cmd,"DELETE") == 0)
+        {
+            int option;
+            _Bool update_run = 1;
+            display_all_students(&student_table);
+            while (update_run)
+            {
+                printf("\nSelect a record to update: ");
+                if (scanf("%d", &option) != 1)
+                {
+                    printf("Invalid input, enter a number.\n");
+                    while (getchar() != '\n');
+                    continue;
+                }
+                if (option < 0 || option > student_table.row_count)
+                {
+                    printf("Number out of range, try again.\n");
+                }
+                else
+                {
+                    printf("Are you sure? Press Enter to confirm.\n");
+                    delete_student_record(&student_table, &option);
+                    update_run = 0;
+                }
+            }
+        }
+        // SAVE JK
+        if (strcmp(cmd,"SAVE") == 0)
+        {
+            printf("Are you sure you want to save?\n");
+            save_file(&student_table);
+        }
 
 
     }
