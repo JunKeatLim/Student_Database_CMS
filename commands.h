@@ -21,4 +21,5 @@ void execute_delete_command();
 
 void execute_save_command();
 
+void execute_advanced_statistics(StudentTable *student_table);
 #endif

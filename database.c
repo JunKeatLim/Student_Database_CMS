@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "database.h"
-
+#include <math.h>
 
 // Declare constants for hashmap use
 static const int PRIME_SIZES[] = {11, 23, 47, 97, 197, 397, 797, 1597};
@@ -64,6 +64,94 @@ static void calculate_highest_and_lowest_mark_of_students(StudentTable *student_
     student_summary->highest_count = max_count;
     student_summary->lowest_count = min_count;
 }
+
+// helper function to compare 2 float values
+static int compare_floats(const void *a, const void *b){
+    float fa = *(const float *)a;
+    float fb = *(const float *)b;
+    if (fa < fb) return -1;
+    if (fa > fb) return 1;
+    return 0;
+}
+
+StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
+    StudentStatistics stats = {0};
+    int n = student_table->row_count;
+    if (n < 2 ){
+        stats.has_statistics = 0; // Not enough data as lesser than 2 students hence will return false and not calculate
+        return stats;
+
+    stats.has_statistics = 1; // Data is valid hence statistics can be calculated
+
+    // initialize fields to zero 
+    double sum = 0.0;
+    double sum_diff_squared = 0.0;
+    double mean = 0.0;
+    
+    // calculate mean
+    for (int i = 0; i < n; i++){
+        sum += student_table->students[i].mark;
+    }
+    mean = sum / n;
+
+    // calculate variance and standard deviation
+    for (int i = 0; i < n; i++){
+        double diff = student_table->students[i].mark - mean;
+        sum_diff_squared += diff * diff;
+    }
+    stats.variance = sum_diff_squared / n;
+    stats.standard_deviation = sqrt(stats.variance);
+
+    // calculate median
+    float *marks_array = malloc(n * sizeof(float));
+
+    if (marks_array == NULL){
+        perror("malloc failed for marks array in advanced statistics");
+        stats.has_statistics = 0; // same as above, unable to calculate
+        return stats;
+    }
+
+    for (int i = 0; i < n; i++){
+        marks_array[i] = student_table->students[i].mark;
+    }
+    qsort(marks_array, n, sizeof(float), compare_floats); // quicksort in ascending order so we can find median
+
+    if (n % 2 == 0){
+        stats.median_mark = (marks_array[n / 2 - 1] + marks_array[n / 2]) / 2.0;
+    }
+    else{
+        stats.median_mark = marks_array[n / 2];
+    }
+
+    free(marks_array);
+    
+    // calculate mode using range method
+    int range[10] = {0}; // 10 bins for score ranges incremented by 10 0-9, 10-19, ..., 90-100
+    for (int i = 0; i < n; i++){
+        int range_index = (int)(marks_array[i] / 10);
+        if (range_index > 9) range_index = 9; // cap to last range for marks of 100
+        if (range_index < 0) range_index = 0; // cap to first range for marks below 0
+        range[range_index]++;
+        }
+    
+    // find mode range
+    int max_count = 0;
+    int mode_index = 0;
+    for (int i = 0; i < 10; i++){
+        if (range[i] > max_count){
+            max_count = range[i];
+            mode_index = i;
+        }
+    }
+
+    stats.mode_range_count = max_count;
+    stats.mode_range_start = mode_index * 10.0;
+    stats.mode_range_end = (mode_index == 9) ? 100.0 : (mode_index * 10 + 9); // last range ends at 100
+    }
+
+    return stats;
+}
+
 
 // contains the data structures for the database
 

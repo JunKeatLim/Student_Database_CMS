@@ -83,19 +83,17 @@ int main(){
 
             if (strstr(cmd, "SUMMARY")){
                 printf("show the summary\n");
-
-
                 execute_show_student_summary(&student_table);
-
-
                 // Highest and lowest mark ( with student names)
+            }
 
+            // Unique Feature 1 - Advanced Summary Statistics (Median, Mode, Standard Deviation, Variance, Correlation Analysis-WIP, Histograms-WIP)
+            if (strstr(cmd, "STATISTICS")){
+                execute_advanced_statistics(&student_table);
 
             }
 
             else if (strstr(cmd, "ALL")){
-
-                
                 // SHOW ALL logic goes here.
                 // Just print out everything
                 printf("SHOW all logic works here \n");
@@ -120,8 +118,6 @@ int main(){
 
         // SAVE
 
-        
-        
 
     }
 

@@ -31,6 +31,18 @@ typedef struct StudentSummary{
     int lowest_count;
 } StudentSummary;
 
+typedef struct StudentStatistics{
+    float median_mark;
+    double variance;
+    double standard_deviation;
+    // Mode will be done with 3 fields
+    float mode_range_count;
+    float mode_range_start;
+    float mode_range_end;
+    int has_statistics; // To indicate if statistics are valid before printing
+    // More fields can be added for correlation analysis, histograms, etc.
+} StudentStatistics;
+
 
 // Advanced data structures to implement if i have the time
 
@@ -51,6 +63,7 @@ typedef struct HashTable{
     int count;
     int prime_index; // Index into PRIME_SIZES for dynamic resizing
 }HashTable;
+
 
 
 
@@ -83,7 +96,8 @@ void free_student_table(StudentTable *student_table);
 // Add
 int add_student_to_student_table(StudentTable *student_table, Student new_student);
 
-
+// advanced statistics functions
+StudentStatistics calculate_advanced_statistics(StudentTable *student_table);
 
 
 

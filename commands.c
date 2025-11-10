@@ -6,6 +6,8 @@
 #include "utils.h"
 #include "file_io.h"
 
+
+
 void execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata){
 
     FILE* database_file_ptr = open_database_file(); // Will make it dynamic in the future
@@ -65,6 +67,21 @@ void execute_show_student_summary(StudentTable *student_table){
     
 }
 
+
+void execute_advanced_statistics(StudentTable *student_table){
+    StudentStatistics stats = calculate_advanced_statistics(student_table);
+    printf("Total number of students: %d\n", student_table->row_count);
+    if (stats.has_statistics == 0){
+        printf("CMS: "COLOR_RED "Not enough data (requires at least 2 students) to calculate advanced statistics." COLOR_RESET "\n");
+        return;
+    }
+
+    printf("CMS: "COLOR_GREEN "ADVANCED STATISTICS" COLOR_RESET "\n");
+    printf("Median mark: %.2f\n", stats.median_mark);
+    printf("Variance: %.2f\n", stats.variance);
+    printf("Standard deviation: %.2f\n", stats.standard_deviation);
+    printf("Mode: %.2f - %.2f (Count: %.2f)\n", stats.mode_range_start, stats.mode_range_end, stats.mode_range_count);
+}
 
 // void execute_show_all_students(StudentTable *student_table){
 

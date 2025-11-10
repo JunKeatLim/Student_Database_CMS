@@ -4,6 +4,7 @@
 		"string.h": "c",
 		"stdio.h": "c",
 		"stddef.h": "c",
-		"constants.h": "c"
+		"constants.h": "c",
+		"file_io.h": "c"
 	}
 }
