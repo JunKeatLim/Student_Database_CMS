@@ -202,10 +202,10 @@ int add_student_to_student_table(StudentTable *student_table, Student new_studen
 
 // Free memory
 void free_student_table(StudentTable *student_table){
-    if (student_table){
-        free(student_table->students);
-        free(student_table);
-    }
+
+    if (!student_table) return;
+    free(student_table->students);
+
 }
 
 
@@ -278,6 +278,23 @@ int init_hash_table(HashTable *student_hash_table){
 
 }
 
+void free_hash_table(HashTable *hash_table){
+
+    if (!hash_table || !hash_table->hash_entries_buckets) return;
+
+    // Loop through the linkedlist and free each node then free hash_table array
+    for (int i = 0; i < hash_table->size; i++){
+        HashEntry *entry = hash_table->hash_entries_buckets[i];
+        
+        while (entry){
+            HashEntry *next = entry->next;
+            free(entry);
+            entry = next;
+        }
+    }
+
+    free(hash_table->hash_entries_buckets);
+}
 // Comments to explain what this function does so that i dont get lost anymore
 // This function resizes the hash table to a larger prime number when needed.
 // 1. Check if the hash_table has reached the maximum prime index in PRIME_SIZES.
@@ -475,7 +492,7 @@ void display_all_students(StudentTable *student_table)
     }
 }
 
-void update_student_record(Student *updateStudent)
+void update_student_record(Student *updateStudent, HashTable *student_hash_table)
 {
     _Bool change_run = 1;
     while (change_run)

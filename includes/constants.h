@@ -9,6 +9,7 @@
 
 
 
+#define TXT_FILE_DATABASE "P5_1-CMS.txt"
 // DATABASE CONSTANTS
 #define MIN_MARK 0.0
 #define MAX_MARK 100.0
@@ -31,6 +32,10 @@ typedef enum {
     
     CMS_SUCCESS = 0,
 
+    UPDATE_STUDENT_SUCESS = 0,
+    UPDATE_STUDENT_NOT_FOUND,
+    UPDATE_INVALID_FIELD,
+    
     
 
 

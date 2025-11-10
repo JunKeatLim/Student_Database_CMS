@@ -45,6 +45,24 @@ typedef struct StudentStatistics{
 } StudentStatistics;
 
 
+typedef struct UpdateStudentParams {
+    char ID[MAX_ID_LENGTH];  // ID of the student to update (always needed)
+
+    // Fields that may be updated
+    // Change flags to 1 if its going to be updated
+    char name[MAX_NAME_LENGTH];
+    int update_name_flag;         
+
+    char programme[MAX_PROGRAMME_LENGTH];
+    int update_programme_flag;     
+
+    float mark;
+    int update_mark_flag;          
+
+    float study_hours;
+    int update_study_hours_flag;   
+} UpdateStudentParams;
+
 // Advanced data structures to implement if i have the time
 
 // Hashmap for look ups
@@ -69,6 +87,8 @@ typedef struct HashTable{
 
 
 int init_hash_table(HashTable *hash_table);
+
+void free_hash_table(HashTable *hash_table);
 
 #define FNV_PRIME 2166136261U
 #define FNV_OFFSET 16777619U
@@ -108,7 +128,7 @@ StudentSummary show_database_summary(StudentTable *student_table);
 
 void display_all_students(StudentTable *student_table);
 
-void update_student_record(Student *updateStudent);
+void update_student_record(Student *updateStudent, HashTable *student_hashtable);
 
 void delete_student_record(StudentTable *student_table, int* option);
 

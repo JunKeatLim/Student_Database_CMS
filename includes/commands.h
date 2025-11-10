@@ -5,7 +5,47 @@
 #include "database.h"
 
 
-void execute_open_command(StudentTable *student_table, HashTable *hash_table, DatabaseMetaData *db_metadata);
+
+
+typedef struct CLI_Context {
+    StudentTable *student_table;
+    HashTable *hash_table;
+    DatabaseMetaData *db_metadata;
+} CLI_Context;
+
+typedef void (*CommandFunc)(const char *user_cmd, CLI_Context *cli_context);
+
+typedef struct CommandEntry {
+    const char *name;   // The command keyword
+    CommandFunc func;   // Pointer to the handler of the function in the command table
+
+} CommandEntry;
+
+ // Function pointer!
+
+
+extern CommandEntry commands[];
+
+
+void command_parser(const char *user_cmd, CLI_Context *cli_context);
+
+void handle_show_command(const char *user_cmd, CLI_Context *cli_context);
+
+void handle_open_command(const char *user_cmd, CLI_Context *cli_context);
+
+void handle_query_command(const char *user_cmd, CLI_Context *cli_context);
+
+void handle_delete_command(const char *user_cmd, CLI_Context *cli_context);
+
+void handle_insert_command(const char *user_cmd, CLI_Context *cli_context);
+
+void handle_update_command(const char *user_cmd, CLI_Context *cli_context);
+
+void handle_save_command(const char *user_cmd, CLI_Context *cli_context);
+
+
+
+void execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata);
 
 void execute_show_student_summary(StudentTable *student_table);
 
@@ -15,11 +55,15 @@ void execute_insert_student();
 
 void execute_query_command();
 
-void execute_update_command();
+void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table);
 
-void execute_delete_command();
+int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_params);
 
-void execute_save_command();
+void execute_delete_command(StudentTable *student_table, HashTable *student_hash_table);
+
+void execute_save_command(StudentTable *student_table);
 
 void execute_advanced_statistics(StudentTable *student_table);
+
+
 #endif

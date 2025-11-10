@@ -8,8 +8,43 @@
 
 
 
+
+
+void command_parser(const char *cmd, CLI_Context *cli_context){
+
+    if (!cmd || strlen(cmd) == 0) return;
+
+    char copy[MAX_COMMAND_LENGTH];
+    strncpy(copy, cmd, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0'; // currently a single char cant be entered into our cli program because of this line.
+    copy[strcspn(copy, "\n")] = '\0';
+
+    char *token = strtok(copy, " ");
+    if (!token) return;
+
+    // Iterate though the command table to find the command.
+    for (int i = 0; commands[i].name != NULL; i++){
+        
+        if (strcmp(token, commands[i].name) == 0){
+            commands[i].func(cmd, cli_context);
+            return;
+        }
+
+    }
+
+    printf("CMS: Unknown command: %s\n",cmd);
+}
+
+
+
+
+
+
+
+
 void execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata){
 
+ 
     FILE* database_file_ptr = open_database_file(); // Will make it dynamic in the future
 
     if (!database_file_ptr){
@@ -105,3 +140,152 @@ void execute_show_all_students(StudentTable *student_table){
     }
     printf("--------------------------------------------------------------------------\n");
 }
+
+
+void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table){
+
+    UpdateStudentParams update_params = {0};
+    // char *raw_update_command[256]; // Replace it with max command length constant
+    // printf("P5_1:\n");
+    // fgets(raw_update_command, sizeof(raw_update_command), stdin);
+    // Parse commands here and get the fields that the user wants to update
+    //update_command_parser(*raw_update_command, &update_params);
+
+
+    // database function to update student record
+
+
+
+}
+
+int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_params){
+
+    char command[256];
+    strncpy(command, raw_cmd, 255);
+    command[255] = '\0';
+
+    char *token = strtok(command, " ");
+
+    if (token == NULL || strcmp(token, "UPDATE") != 0){
+        return 1; // Fail
+    }
+
+    char key[64];
+    char value[128];
+
+    while ((token = strtok(NULL, " ")) != NULL){
+        printf("%s token\n",token);
+
+        sscanf(token, "%63[^=]=%127s", key, value); // Error validate this + check the size of char and vALUE . basically change the char and value
+        //printf("Key: %s Value (while): %s\n", key, value);
+        
+        // Now that the update parser works , go and fix the update logic.
+        // Fix it to lookup hashtable and etc
+        //
+
+
+        if (strcmp(key, "ID") == 0){
+            strncpy(update_params->ID, value, MAX_ID_LENGTH-1);
+            update_params->ID[MAX_ID_LENGTH-1] = '\0';
+            printf("Key: %s Value: %s\n", key, value);
+        }
+
+        else if (strcmp(key, "Name") == 0){
+            strncpy(update_params->name, value, MAX_NAME_LENGTH-1);
+            update_params->name[MAX_NAME_LENGTH-1] = '\0';
+            update_params->update_name_flag = 1;
+            printf("Key: %s Value: %s\n", key, value);
+        }
+        else if (strcmp(key, "Programme") == 0) {
+            strncpy(update_params->programme, value, MAX_PROGRAMME_LENGTH-1);
+            update_params->programme[MAX_PROGRAMME_LENGTH-1] = '\0';
+            update_params->update_programme_flag = 1;
+            printf("Key: %s Value: %s\n", key, value);
+        } 
+        else if (strcmp(key, "Mark") == 0) {
+            update_params->mark = atof(value);
+            update_params->update_mark_flag = 1;
+            printf("Key: %s Value: %s\n", key, value);
+        } 
+        else if (strcmp(key, "Study_hours") == 0) {
+            update_params->study_hours = atof(value);
+            update_params->update_study_hours_flag = 1;
+            printf("Key: %s Value: %s\n", key, value);
+        }
+
+
+    }
+    return 0; // Update sucess proceed with update database func
+
+}
+
+
+void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
+
+    char copy[MAX_COMMAND_LENGTH];
+    strncpy(copy, user_cmd, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+
+    char *token = strtok(copy, " ");
+    token = strtok(NULL, " ");
+
+    if (!token){
+        printf("CMS: Please provide a subcommand (ALL, SUMMARY, STATISTICS)\n");
+        return;
+    }
+
+    if (strcmp(token, "ALL") == 0){
+        execute_show_all_students(cli_context->student_table);
+    }
+    else if (strcmp(token, "SUMMARY") == 0){
+        execute_show_student_summary(cli_context->student_table);
+    }
+    else if (strcmp(token, "STATISTICS") == 0){
+        execute_advanced_statistics(cli_context->student_table);
+    }
+    else {
+        printf("CMS: Unknown SHOW subcommand: %s\n",token);
+    }
+
+
+
+};
+
+void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
+
+    execute_open_command(cli_context->student_table, cli_context->hash_table, cli_context->db_metadata);
+    
+};
+
+void handle_query_command(const char *user_cmd,CLI_Context *cli_context){};
+
+void handle_delete_command(const char *user_cmd,CLI_Context *cli_context){};
+
+void handle_insert_command(const char *user_cmd,CLI_Context *cli_context){};
+
+void handle_update_command(const char *user_cmd,CLI_Context *cli_context){
+
+    UpdateStudentParams update_params = {0};
+    if(!update_command_parser(user_cmd, &update_params)){
+        // Success
+
+        printf("%s %f %s %s \n", update_params.ID, update_params.mark, update_params.name, update_params.programme);
+    }
+
+
+};
+
+void handle_save_command(const char *user_cmd,CLI_Context *cli_context){};
+
+
+CommandEntry commands[] = {
+
+    {.name="SHOW", .func=handle_show_command},
+    {.name="OPEN", .func=handle_open_command},
+    {.name="SAVE", .func=handle_save_command},
+    {.name="UPDATE", .func=handle_update_command},
+    {.name="INSERT", .func=handle_insert_command},
+    {.name="DELETE", .func=handle_delete_command},
+    {.name=NULL,.func=NULL}
+    
+};

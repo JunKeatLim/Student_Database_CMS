@@ -12,7 +12,7 @@
 FILE* open_database_file(){
     // FYI , make this dynamic in the future
     // Basically put in a parameter for what file to open to prevent hardcoding
-    FILE *fp = fopen("P5_1-CMS.txt", "r");
+    FILE *fp = fopen(TXT_FILE_DATABASE, "r");
 
     if (fp == NULL){
         return NULL;
@@ -94,7 +94,7 @@ int file_io_read_CMS_data(Student *student, FILE *db_file){
 
 void save_file (StudentTable *table)
 {
-    FILE *fp = fopen("P5_1-CMS.txt", "w");
+    FILE *fp = fopen(TXT_FILE_DATABASE, "w");
     if (!fp) {
         printf("Error opening file!\n");
         return;
