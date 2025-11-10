@@ -11,7 +11,7 @@ typedef struct DatabaseMetaData {
 // name of database will be used as a constant for file IO and for the CLI.
 
 typedef struct Student{
-    char ID[20];
+    char ID[MAX_ID_LENGTH];
     char name[MAX_NAME_LENGTH];
     char programme[MAX_PROGRAMME_LENGTH];
     float mark;
@@ -52,7 +52,7 @@ typedef struct StudentStatistics{
 // Hash Table section
 
 typedef struct HashEntry {
-    char ID[20];   // Student ID
+    char ID[MAX_ID_LENGTH];   // Student ID
     int value;  // Array Index in StudentTable
     struct HashEntry* next;   // For collision chaining
 }HashEntry;
@@ -100,9 +100,6 @@ int add_student_to_student_table(StudentTable *student_table, Student new_studen
 StudentStatistics calculate_advanced_statistics(StudentTable *student_table);
 
 
-
-// Functions for SHOW SUMMARY
-//int calculate_total_number_of_students(StudentTable *student_table);
 
 
 

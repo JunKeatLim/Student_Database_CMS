@@ -14,7 +14,7 @@
 #define MAX_MARK 100.0
 
 
-
+#define MAX_ID_LENGTH 20
 #define MAX_NAME_LENGTH 50
 #define MAX_PROGRAMME_LENGTH 50
 

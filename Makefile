@@ -1,10 +1,10 @@
 # Compiler and flags
 CC = gcc  # Compiler
-CFLAGS = -Wall -Wextra -g # Compiler flags
+CFLAGS = -Wall -Wextra -g -I includes # Compiler flags
 
 # Automatically include all .c files
-SRCS = $(wildcard *.c) # List of source files
-OBJS = $(SRCS:.c=.o) # List of Object files
+SRCS = $(wildcard src/*.c) # List of source files
+OBJS = $(patsubst src/%.c, build/%.o, $(SRCS)) # List of Object files
 
 TARGET = myapp # name of the final executable
 
@@ -13,15 +13,19 @@ all: $(TARGET)
 
 # Link object files to create executable
 $(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+	$(CC) $(CFLAGS) $(OBJS) -o $(TARGET)
+
+# Ensure build directory exists
+build:
+	mkdir -p build
 
 # Compile .c files into .o files
-%.o: %.c
+build/%.o: src/%.c | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Clean compiled files
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -rf build $(TARGET)
 
 .PHONY: all clean
 

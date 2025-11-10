@@ -46,6 +46,9 @@ int main(){
 
         if (strcmp(cmd, "0") == 0){
             printf("Program has ended\n");
+            free_student_table(&student_table);
+            
+    
             break;
         }
 
