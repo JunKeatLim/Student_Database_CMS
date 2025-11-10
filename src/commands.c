@@ -47,9 +47,12 @@ void execute_open_command(StudentTable *student_table, HashTable *student_hash_t
 
 
 void execute_show_student_summary(StudentTable *student_table){
+    if (student_table->row_count == 0) {
+        printf("CMS: No student records found. Cannot show summary.\n");
+        return;
+    }
 
     StudentSummary student_summary = show_database_summary(student_table);
-
 
     printf("CMS: "COLOR_GREEN "SHOW SUMMARY SUCCESS" COLOR_RESET "\n");
     printf("Total number of students currently: %d\n", student_table->row_count);
@@ -80,12 +83,25 @@ void execute_advanced_statistics(StudentTable *student_table){
     printf("Median mark: %.2f\n", stats.median_mark);
     printf("Variance: %.2f\n", stats.variance);
     printf("Standard deviation: %.2f\n", stats.standard_deviation);
-    printf("Mode: %.2f - %.2f (Count: %.2f)\n", stats.mode_range_start, stats.mode_range_end, stats.mode_range_count);
+    printf("Mode: %.2f - %.2f (Amount of students: %.2f)\n", stats.mode_range_start, stats.mode_range_end, stats.mode_range_count);
 }
 
-// void execute_show_all_students(StudentTable *student_table){
+void execute_show_all_students(StudentTable *student_table){
+    if (student_table->row_count == 0) {
+        printf("CMS: No student records found.\n");
+        return;
+    }
+
+    printf("CMS: " COLOR_GREEN "SHOW ALL SUCCESS" COLOR_RESET "\n");
+
+    printf("%-10s %-20s %-20s %-10s %-12s\n", "ID", "Name", "Programme", "Mark", "Study Hours");
+    printf("--------------------------------------------------------------------------\n");
 
 
-// }
-
-// test -cl
+    for (int i = 0; i < student_table->row_count; i++) {
+        Student* s = &student_table->students[i];
+        
+        printf("%-10s %-20s %-20s %-10.2f %-12.2f\n", s->ID, s->name, s->programme, s->mark, s->study_hours); 
+    }
+    printf("--------------------------------------------------------------------------\n");
+}

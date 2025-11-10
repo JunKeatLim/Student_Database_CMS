@@ -80,7 +80,7 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
     if (n < 2 ){
         stats.has_statistics = 0; // Not enough data as lesser than 2 students hence will return false and not calculate
         return stats;
-
+    }
     stats.has_statistics = 1; // Data is valid hence statistics can be calculated
 
     // initialize fields to zero 
@@ -122,8 +122,6 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
     else{
         stats.median_mark = marks_array[n / 2];
     }
-
-    free(marks_array);
     
     // calculate mode using range method
     int range[10] = {0}; // 10 bins for score ranges incremented by 10 0-9, 10-19, ..., 90-100
@@ -147,7 +145,8 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
     stats.mode_range_count = max_count;
     stats.mode_range_start = mode_index * 10.0;
     stats.mode_range_end = (mode_index == 9) ? 100.0 : (mode_index * 10 + 9); // last range ends at 100
-    }
+
+    free(marks_array);
 
     return stats;
 }

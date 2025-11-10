@@ -71,11 +71,12 @@ int file_io_read_CMS_data(Student *student, FILE *db_file){
         
     // }
 
-    if (sscanf(student_buffer, "%19[^\t]\t%49[^\t]\t%49[^\t]\t%f",
+    if (sscanf(student_buffer, "%19[^\t]\t%49[^\t]\t%49[^\t]\t%f\t%f",
         student->ID, 
         student->name, 
         student->programme, 
-        &student->mark) != 4){
+        &student->mark,
+        &student->study_hours) != 5){
         printf("Error 2\n");
         return 1;
     }

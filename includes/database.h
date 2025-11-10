@@ -15,6 +15,7 @@ typedef struct Student{
     char name[MAX_NAME_LENGTH];
     char programme[MAX_PROGRAMME_LENGTH];
     float mark;
+    float study_hours;
 } Student;
 
 typedef struct StudentTable{

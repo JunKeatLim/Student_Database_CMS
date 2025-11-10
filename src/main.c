@@ -67,14 +67,15 @@ int main(){
             printf("\n\n\n\n\n%d %d %d\n", student_hash_table.count, student_hash_table.prime_index, student_hash_table.size);
             // int index = hash_function_fnv1a("2304567") % student_hash_table.size;
             // printf("%d\n",index);
-            printf("The ID accessed from the hashtable using the hash function value. %s\n",student_hash_table.hash_entries_buckets[6]->ID);
-            printf("Testing for Joshua Chen ID: %d\n", query_student_from_hashmap("2301234",&student_hash_table));
-            printf("Testing for John Levoy ID: %d\n", query_student_from_hashmap("2201234",&student_hash_table)); // shld print 1;
-            printf("Testing for Issac Teo ID: %d\n", query_student_from_hashmap("2304567",&student_hash_table)); 
+
+            //printf("The ID accessed from the hashtable using the hash function value. %s\n",student_hash_table.hash_entries_buckets[6]->ID);
+            //printf("Testing for Joshua Chen ID: %d\n", query_student_from_hashmap("2301234",&student_hash_table));
+            //printf("Testing for John Levoy ID: %d\n", query_student_from_hashmap("2201234",&student_hash_table)); // shld print 1;
+            //printf("Testing for Issac Teo ID: %d\n", query_student_from_hashmap("2304567",&student_hash_table)); 
             
 
 
-            printf("It should be ID 2304567\n");
+            //printf("It should be ID 2304567\n");
             // End of hashmap test printfs
 
             
@@ -83,26 +84,14 @@ int main(){
         // SHOW ALL -> Also include SHOW ALL SORT BY ID ( aka sorting features )
         
         if (strstr(cmd, "SHOW")){
-
-            if (strstr(cmd, "SUMMARY")){
-                printf("show the summary\n");
-                execute_show_student_summary(&student_table);
-                // Highest and lowest mark ( with student names)
-            }
-
-            // Unique Feature 1 - Advanced Summary Statistics (Median, Mode, Standard Deviation, Variance, Correlation Analysis-WIP, Histograms-WIP)
             if (strstr(cmd, "STATISTICS")){
-                execute_advanced_statistics(&student_table);
+                execute_show_student_summary(&student_table); // Highest and lowest mark ( with student names)
+                execute_advanced_statistics(&student_table); // Unique Feature 1 - Advanced Summary Statistics (Median, Mode, Standard Deviation, Variance, Correlation Analysis-WIP, Histograms-WIP)
 
             }
 
             else if (strstr(cmd, "ALL")){
-                // SHOW ALL logic goes here.
-                // Just print out everything
-                printf("SHOW all logic works here \n");
-                
-
-
+                execute_show_all_students(&student_table);
             }
 
 
