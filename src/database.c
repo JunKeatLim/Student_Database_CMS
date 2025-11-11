@@ -3,6 +3,7 @@
 #include <string.h>
 #include "database.h"
 #include <math.h>
+#include "commands.h"
 
 // Declare constants for hashmap use
 static const int PRIME_SIZES[] = {11, 23, 47, 97, 197, 397, 797, 1597};
@@ -239,7 +240,7 @@ StudentSummary show_database_summary(StudentTable *student_table){
 }
 
 
-uint32_t hash_function_fnv1a(char *student_id){
+uint32_t hash_function_fnv1a(const char *student_id){
     uint32_t hash_value = FNV_OFFSET;
     while(*student_id){
         hash_value ^= (unsigned char)(*student_id++); // XOR operation
@@ -416,7 +417,7 @@ int insert_student_into_hashentry(char *student_ID, int student_index, HashTable
 }
 
 
-int delete_student_from_hashtable(char *student_ID, HashTable *student_hash_table){
+int delete_student_from_hashtable(const char *student_ID, HashTable *student_hash_table){
 
     int bucket_index = hash_function_fnv1a(student_ID) % student_hash_table->size;
 
@@ -451,7 +452,7 @@ int delete_student_from_hashtable(char *student_ID, HashTable *student_hash_tabl
 
 
 
-int query_student_from_hashmap(char *student_ID, HashTable *student_hash_table){
+int query_student_from_hashmap(const char *student_ID, HashTable *student_hash_table){
 
     uint32_t raw_hash = hash_function_fnv1a(student_ID);
     int bucket_index = raw_hash % student_hash_table->size;
@@ -461,8 +462,7 @@ int query_student_from_hashmap(char *student_ID, HashTable *student_hash_table){
     while (entry){
         if (strcmp(entry->ID, student_ID) == 0){
             
-            printf("This prints out the value of the array index in student array: %d\n",entry->value);
-            return 1;
+            return entry->value;
         }
         entry = entry->next;
     }
@@ -492,98 +492,58 @@ void display_all_students(StudentTable *student_table)
     }
 }
 
-void update_student_record(Student *updateStudent, HashTable *student_hash_table)
+
+
+void delete_student_record(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID)
 {
-    _Bool change_run = 1;
-    while (change_run)
-    {
-        char temp_id[256];
-        printf("\nChange ID to (press Enter to keep current): ");
-        fgets(temp_id, sizeof(temp_id), stdin);
-        temp_id[strcspn(temp_id, "\n")] = '\0';
-        if (strlen(temp_id) == 0)
-        {
-            printf("test1\n");
-            break;
-        }
-        else
-        {   
-            printf("test2\n");
-            strcpy(updateStudent->ID, temp_id);
-            change_run = 0;
-        }
+    // Get record using hashmap
+    int student_index = query_student_from_hashmap(student_ID, student_hash_table);
+    if (student_index < 0){
+        printf("Student not found!\n");
+        return;
     }
-    change_run = 1;
-    while (change_run)
-    {
-        char temp_name[256];
-        printf("\nChange Name to (press Enter to keep current): ");
-        fgets(temp_name, sizeof(temp_name), stdin);
-        temp_name[strcspn(temp_name, "\n")] = '\0';
-        if (strlen(temp_name) == 0)
-        {
-            printf("test3\n");
-            break;
-        }
-        else
-        {   
-            printf("test4\n");
-            strcpy(updateStudent->name, temp_name);
-            change_run = 0;
-        }
+
+    int last_index = student_table->row_count - 1;
+    if (student_index != last_index){
+
+        Student *shifted_student = &student_table->students[last_index];
+        
+        
+        // Update hashmap here for moved student
+        student_table->students[student_index] = *shifted_student;
+
+        update_hashtable(student_hash_table, student_ID, student_index);
+
+        
+
     }
-    change_run = 1;
-    while (change_run)
-    {
-        char temp_programme[256];
-        printf("\nChange Programme to (press Enter to keep current): ");
-        fgets(temp_programme, sizeof(temp_programme), stdin);
-        temp_programme[strcspn(temp_programme, "\n")] = '\0';
-        if (strlen(temp_programme) == 0)
-        {
-            printf("test5\n");
-            break;
-        }
-        else
-        {   
-            printf("test6\n");
-            strcpy(updateStudent->programme, temp_programme);
-            change_run = 0;
-        }
-    }
-    change_run = 1;
-    while (change_run)
-    {
-        char temp_marks[256];
-        printf("\nChange Marks to (press Enter to keep current): ");
-        fgets(temp_marks, sizeof(temp_marks), stdin);
-        temp_marks[strcspn(temp_marks, "\n")] = '\0';
-        if (strlen(temp_marks) == 0)
-        {
-            printf("test7\n");
-            break;
-        }
-        else
-        {   
-            printf("test8\n");
-            updateStudent->mark = strtof(temp_marks, NULL);
-            change_run = 0;
-        }
-    }
-    printf("\n%s's details\n", updateStudent->name);
-                    printf("%-10s %-20s %-25s %-5.1f\n",
-                        updateStudent->ID,
-                        updateStudent->name,
-                        updateStudent->programme,
-                        updateStudent->mark);
+
+    student_table->row_count--;
+    // Delete student from hashtable
+    delete_student_from_hashtable(student_ID, student_hash_table);
+
 }
 
-void delete_student_record(StudentTable *student_table, int* option)
-{
-    for (int i = *option-1; i < student_table->row_count - 1; i++) {
-        student_table->students[i] = student_table->students[i + 1];
+int update_hashtable(HashTable *hash_table, const char *student_ID, int new_index){
+
+    if (!hash_table || !student_ID) {
+        return 0;
+    } 
+
+    // Compute bucket
+    uint32_t hash = hash_function_fnv1a(student_ID);
+    int new_bucket_index = hash % hash_table->size;
+    HashEntry *entry = hash_table->hash_entries_buckets[new_index];
+
+    while(entry){
+
+        if(strcmp(entry->ID, student_ID) == 0){
+            entry->value = new_bucket_index; // Update index with the new index  in student array after swap-delete
+            return 1;
+        }
+        entry = entry->next;
     }
-    student_table->row_count--;
-    printf("Delete successful\n");
+
+    return 0;
 }
 

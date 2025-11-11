@@ -141,20 +141,63 @@ void execute_show_all_students(StudentTable *student_table){
     printf("--------------------------------------------------------------------------\n");
 }
 
+void execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID){
 
-void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table){
+    // Use hash map to get student
+    int index_of_student = query_student_from_hashmap(student_ID, hash_table);
+    if (index_of_student == -1){
+        printf("CMS: The record with ID=%s does not exist\n", student_ID);
+    }
+    Student *queried_student = &student_table->students[index_of_student];
 
-    UpdateStudentParams update_params = {0};
-    // char *raw_update_command[256]; // Replace it with max command length constant
-    // printf("P5_1:\n");
-    // fgets(raw_update_command, sizeof(raw_update_command), stdin);
-    // Parse commands here and get the fields that the user wants to update
-    //update_command_parser(*raw_update_command, &update_params);
+    printf("CMS: The record with ID=%s is found in the data table\n", student_ID);
+    printf("%-10s %-20s %-25s %-8s %-12s\n", "ID", "Name", "Programme", "Mark", "Study Hours");
+    printf("%-10s %-20s %-25s %-8.2f %-12.2f\n", 
+       queried_student->ID, 
+       queried_student->name, 
+       queried_student->programme, 
+       queried_student->mark, 
+       queried_student->study_hours);
+
+}
+
+void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params){
 
 
-    // database function to update student record
+    int student_being_updated_index = query_student_from_hashmap(update_params->ID, student_hash_table);
 
+    if (student_being_updated_index == -1){
+        
+        printf("CMS: Student with ID=%s not found.\n", update_params->ID);
+        return;
+            
+    }
+    // Make this into a function
+    Student *student = &student_table->students[student_being_updated_index]; // To not confuse myself this basically means an pointer address of the student so that i can modify it directly without creating a copy
+    if (update_params->update_name_flag) {
 
+        strncpy(student->name, update_params->name, MAX_NAME_LENGTH);
+        student->name[MAX_NAME_LENGTH - 1] = '\0';
+            // update name
+    }
+
+    if (update_params->update_programme_flag) {
+            // update programme
+        strncpy(student->programme, update_params->programme, MAX_PROGRAMME_LENGTH);
+        student->programme[MAX_PROGRAMME_LENGTH - 1] = '\0';
+    }
+
+    if (update_params->update_mark_flag) {
+            // update mark
+        student->mark = update_params->mark;
+    }
+
+    if (update_params->update_study_hours_flag) {
+            // update study hours
+        student->study_hours = update_params->study_hours;
+    }
+    // Till here.
+    printf("CMS:" COLOR_GREEN"Student %s updated successfully.\n"COLOR_RESET, student->ID);
 
 }
 
@@ -174,43 +217,34 @@ int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_param
     char value[128];
 
     while ((token = strtok(NULL, " ")) != NULL){
-        printf("%s token\n",token);
+        //printf("%s token\n",token);
 
         sscanf(token, "%63[^=]=%127s", key, value); // Error validate this + check the size of char and vALUE . basically change the char and value
-        //printf("Key: %s Value (while): %s\n", key, value);
         
-        // Now that the update parser works , go and fix the update logic.
-        // Fix it to lookup hashtable and etc
-        //
-
 
         if (strcmp(key, "ID") == 0){
             strncpy(update_params->ID, value, MAX_ID_LENGTH-1);
             update_params->ID[MAX_ID_LENGTH-1] = '\0';
-            printf("Key: %s Value: %s\n", key, value);
+            
         }
-
         else if (strcmp(key, "Name") == 0){
             strncpy(update_params->name, value, MAX_NAME_LENGTH-1);
             update_params->name[MAX_NAME_LENGTH-1] = '\0';
             update_params->update_name_flag = 1;
-            printf("Key: %s Value: %s\n", key, value);
         }
         else if (strcmp(key, "Programme") == 0) {
             strncpy(update_params->programme, value, MAX_PROGRAMME_LENGTH-1);
             update_params->programme[MAX_PROGRAMME_LENGTH-1] = '\0';
             update_params->update_programme_flag = 1;
-            printf("Key: %s Value: %s\n", key, value);
         } 
         else if (strcmp(key, "Mark") == 0) {
             update_params->mark = atof(value);
             update_params->update_mark_flag = 1;
-            printf("Key: %s Value: %s\n", key, value);
         } 
         else if (strcmp(key, "Study_hours") == 0) {
             update_params->study_hours = atof(value);
             update_params->update_study_hours_flag = 1;
-            printf("Key: %s Value: %s\n", key, value);
+            
         }
 
 
@@ -252,14 +286,61 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
 };
 
 void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
-
+    (void)user_cmd;
     execute_open_command(cli_context->student_table, cli_context->hash_table, cli_context->db_metadata);
     
 };
 
-void handle_query_command(const char *user_cmd,CLI_Context *cli_context){};
 
-void handle_delete_command(const char *user_cmd,CLI_Context *cli_context){};
+int delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_context, char *student_ID){
+    (void)cli_context;
+    char command[256];
+    strncpy(command, raw_cmd, 255);
+    command[255] = '\0';
+
+    char *token = strtok(command, " ");
+    
+    if (token == NULL || (strcmp(token, "DELETE") != 0 && strcmp(token, "QUERY") != 0)){
+        return 1; // Fail
+    }
+
+    char key[64];
+    char value[128];
+
+    while ((token = strtok(NULL, " ")) != NULL){
+        //printf("%s token\n",token);
+
+        if(sscanf(token, "%63[^=]=%127s", key, value) != 2){
+            continue;
+        } // Error validate this + check the size of char and vALUE . basically change the char and value
+        
+        if (strcmp(key, "ID") == 0){
+            strncpy(student_ID, value, MAX_ID_LENGTH - 1);
+            student_ID[MAX_ID_LENGTH - 1] = '\0';
+        }
+
+    }
+    return (student_ID[0] == '\0') ? 1: 0; // 
+}
+
+void handle_delete_command(const char *user_cmd,CLI_Context *cli_context){
+
+    char student_ID[MAX_ID_LENGTH] = {0};
+    if(!delete_and_query_cmd_parser(user_cmd, cli_context, student_ID)){
+        
+        printf("DELETE AND QUERY PARSER WORKING\n");
+        printf("Student ID!!:%s\n",student_ID);
+
+        // Exec DB logic to delete
+        delete_student_record(cli_context->student_table,cli_context->hash_table,student_ID);
+
+    }
+    else{
+        printf("Parser failed\n");
+    };
+
+
+}
 
 void handle_insert_command(const char *user_cmd,CLI_Context *cli_context){};
 
@@ -269,13 +350,28 @@ void handle_update_command(const char *user_cmd,CLI_Context *cli_context){
     if(!update_command_parser(user_cmd, &update_params)){
         // Success
 
-        printf("%s %f %s %s \n", update_params.ID, update_params.mark, update_params.name, update_params.programme);
+        printf("Its working here: %s %f %s %s \n", update_params.ID, update_params.mark, update_params.name, update_params.programme);
+    }
+
+    execute_update_student_command(cli_context->student_table, cli_context->hash_table, &update_params);
+
+
+};
+
+void handle_query_command(const char *user_cmd, CLI_Context *cli_context){
+
+
+    char student_ID[MAX_ID_LENGTH] = {0};
+    if(!delete_and_query_cmd_parser(user_cmd, cli_context, student_ID)){
+        execute_query_command(cli_context->student_table, cli_context->hash_table, student_ID);
     }
 
 
 };
 
+
 void handle_save_command(const char *user_cmd,CLI_Context *cli_context){};
+
 
 
 CommandEntry commands[] = {
@@ -286,6 +382,7 @@ CommandEntry commands[] = {
     {.name="UPDATE", .func=handle_update_command},
     {.name="INSERT", .func=handle_insert_command},
     {.name="DELETE", .func=handle_delete_command},
+    {.name="QUERY", .func=handle_query_command},
     {.name=NULL,.func=NULL}
     
 };

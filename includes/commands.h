@@ -53,17 +53,21 @@ void execute_show_all_students(StudentTable *student_table);
 
 void execute_insert_student();
 
-void execute_query_command();
+void execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID);
 
-void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table);
-
-int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_params);
+void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params);
 
 void execute_delete_command(StudentTable *student_table, HashTable *student_hash_table);
 
 void execute_save_command(StudentTable *student_table);
 
 void execute_advanced_statistics(StudentTable *student_table);
+
+int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_params);
+
+int delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_context, char *student_ID);
+
+
 
 
 #endif

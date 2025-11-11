@@ -78,12 +78,12 @@ typedef struct HashEntry {
 
 typedef struct HashTable{
     HashEntry **hash_entries_buckets;
-    int size;
-    int count;
+    int size; // Size of the hashtable
+    int count; // Number of elements(students) in the hashtable
     int prime_index; // Index into PRIME_SIZES for dynamic resizing
 }HashTable;
 
-
+typedef struct CLI_Context CLI_Context;
 
 
 int init_hash_table(HashTable *hash_table);
@@ -94,15 +94,17 @@ void free_hash_table(HashTable *hash_table);
 #define FNV_OFFSET 16777619U
 
 
-uint32_t hash_function_fnv1a(char *student_id);
+uint32_t hash_function_fnv1a(const char *student_id);
 
 int insert_student_into_hashentry(char *student_ID, int student_index, HashTable *student_hash_table);
 
-int delete_student_from_hashtable(char *student_ID, HashTable *student_hash_table);
+int delete_student_from_hashtable(const char *student_ID, HashTable *student_hash_table);
 
 void resize_hashtable(HashTable *hash_table);
 
-int query_student_from_hashmap(char *student_ID, HashTable *student_hash_table);
+int query_student_from_hashmap(const char *student_ID, HashTable *student_hash_table);
+
+int update_hashtable(HashTable *hash_table, const char *student_ID, int new_index);
 
 // End of hashtable section
 // FYI we probably need to consider what if there are multiple students with the same highest mark.
@@ -130,6 +132,8 @@ void display_all_students(StudentTable *student_table);
 
 void update_student_record(Student *updateStudent, HashTable *student_hashtable);
 
-void delete_student_record(StudentTable *student_table, int* option);
+void delete_student_record(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
+
+
 
 #endif
