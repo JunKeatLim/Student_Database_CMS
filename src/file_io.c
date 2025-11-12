@@ -50,38 +50,52 @@ void file_io_read_CMS_metadata(DatabaseMetaData *db_metadata, FILE *db_file){
     
 }
 
-int file_io_read_CMS_data(Student *student, FILE *db_file){
-    
-    char student_buffer[255];
-
-
-    if(!fgets(student_buffer, sizeof(student_buffer), db_file)){
+int file_io_read_CMS_data(Student *student, FILE *db_file) {
+    if (!student || !db_file) {
+        printf("CMS: Invalid parameters passed to file_io_read_CMS_data.\n");
         return 1;
     }
 
-
+    char student_buffer[255];
+    if (!fgets(student_buffer, sizeof(student_buffer), db_file)) {
+        return 1;
+    }
 
     if (sscanf(student_buffer, "%19[^\t]\t%49[^\t]\t%49[^\t]\t%f\t%f",
         student->ID, 
         student->name, 
         student->programme, 
         &student->mark,
-        &student->study_hours) != 5){
-        printf("Error 2\n");
+        &student->study_hours) != 5) {
+
+        printf("CMS: Skipping invalid record (malformed line): %s", student_buffer);
         return 1;
     }
 
-    // check if ID is sanitized
-    //size_t len = strlen(student->ID);
-    // for(size_t i = 0; i < len; i++){
-    //     printf("%c\n",student->ID[i]);
-    // }
+    //Validation 1: Empty or missing fields
+    if (strlen(student->ID) == 0 || strlen(student->name) == 0 || strlen(student->programme) == 0) {
+        printf("CMS: Skipping record with missing field(s): %s", student_buffer);
+        return 1;
+    }
 
-    printf("%s %s %s %f %f\n", student->ID, student->name, student->programme, student->mark, student->study_hours);
-    printf("ID value: %s\nHash function value: %"PRIu32"\n",student->ID, hash_function_fnv1a(student->ID));
-    return 0; // success
+    //Validation 2: Out-of-range values
+    if (student->mark < 0.0f || student->mark > 100.0f) {
+        printf("CMS: Invalid mark %.2f for ID=%s. Skipping.\n", student->mark, student->ID);
+        return 1;
+    }
+
+    if (student->study_hours < 0.0f || student->study_hours > 200.0f) {
+        printf("CMS: Invalid study hours %.2f for ID=%s. Skipping.\n", student->study_hours, student->ID);
+        return 1;
+    }
+
+    //Validation 3: Sanitize trailing spaces
+    student->ID[strcspn(student->ID, "\r\n")] = '\0';
+    student->name[strcspn(student->name, "\r\n")] = '\0';
+    student->programme[strcspn(student->programme, "\r\n")] = '\0';
+
+    return 0;
 }
-
 StatusCode save_file (StudentTable *table)
 {
     FILE *fp = fopen(TXT_FILE_DATABASE, "w");

@@ -11,21 +11,41 @@
 
 
 
-// Open helper functions
-static void load_students_from_file(FILE *database_file_ptr, StudentTable *student_table, HashTable *student_hash_table){
+// Open helper functions JR UPDATED MORE BETTER I HOPE
+static void load_students_from_file(FILE *database_file_ptr, StudentTable *student_table, HashTable *student_hash_table) {
     Student temp_student;
+    int invalid_count = 0;
+    int valid_count = 0;
 
-    while (!(file_io_read_CMS_data(&temp_student, database_file_ptr))){
-        if (add_student_to_student_table(student_table, temp_student) != 0){
-            printf("CMS: Failed to add student - error.\n");
-            }
+    while (!(file_io_read_CMS_data(&temp_student, database_file_ptr))) {
+
+        // Check if student data is valid before inserting
+        if (strlen(temp_student.ID) == 0 || strlen(temp_student.name) == 0 ||
+            strlen(temp_student.programme) == 0 || temp_student.mark < 0.0f ||
+            temp_student.mark > 100.0f || temp_student.study_hours < 0.0f ||
+            temp_student.study_hours > 200.0f) {
+            invalid_count++;
+            continue;
+        }
+
+        if (add_student_to_student_table(student_table, temp_student) != 0) {
+            printf("CMS: Failed to add student (memory or data error).\n");
+            invalid_count++;
+            continue;
+        }
 
         int student_index = student_table->row_count - 1;
-                
-        if (insert_student_into_hashentry(temp_student.ID, student_index, student_hash_table) != 0){
+        if (insert_student_into_hashentry(temp_student.ID, student_index, student_hash_table) != 0) {
             printf("CMS: Failed to add student to hash table.\n");
-            }   
+            invalid_count++;
+            continue;
         }
+
+        valid_count++;
+    }
+
+    printf("CMS: " COLOR_GREEN "%d valid records loaded" COLOR_RESET ", %d invalid record(s) skipped.\n",
+           valid_count, invalid_count);
 }
 
 
