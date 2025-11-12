@@ -1,7 +1,7 @@
-#include "constants.h"
 #ifndef DATABASE_H
 #define DATABASE_H
 #include <stdint.h>
+#include "constants.h"
 #include "student_table.h"
 #include "hash_table.h"
 #include "errors.h"
@@ -30,7 +30,7 @@ int add_student_to_student_table(StudentTable *student_table, Student new_studen
 StudentStatistics calculate_advanced_statistics(StudentTable *student_table);
 
 
-StudentSummary show_database_summary(StudentTable *student_table);
+//StudentSummary show_database_summary(StudentTable *student_table);
 
 
 void update_student_record(Student *updateStudent, HashTable *student_hashtable);
@@ -43,18 +43,22 @@ void update_student_record(Student *updateStudent, HashTable *student_hashtable)
 
 StatusCode execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata);
 
-void execute_show_student_summary(StudentTable *student_table);
+StatusCode execute_save_command(StudentTable *student_table);
 
-void execute_advanced_statistics(StudentTable *student_table);
+StatusCode execute_show_student_summary(StudentTable *student_table);
 
-void execute_show_all_students(StudentTable *student_table);
+StatusCode execute_advanced_statistics(StudentTable *student_table);
 
-void execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID);
+StatusCode execute_show_all_students(StudentTable *student_table);
+
+StatusCode execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID);
 
 void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params);
 
-void execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
+StatusCode execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
 
 void execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
+
+//void execute_sort_command();
 
 #endif

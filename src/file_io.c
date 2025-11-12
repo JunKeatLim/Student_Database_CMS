@@ -4,7 +4,7 @@
 #include "file_io.h"
 #include "database.h"
 #include <inttypes.h>
-#include "error.h"
+#include "errors.h"
     
 // contains the logic for file input and output
 

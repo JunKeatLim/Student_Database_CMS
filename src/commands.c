@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "database.h"
 #include "commands.h"
 #include "utils.h"
@@ -85,35 +86,54 @@ int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_param
 
 }
 
-int delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_context, char *student_ID){
+StatusCode delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_context, char *student_ID){
     (void)cli_context;
-    char command[256];
-    strncpy(command, raw_cmd, 255);
-    command[255] = '\0';
+    if (!raw_cmd || !student_ID){
+        return ERROR_NULL_POINTER; // Change it to null or make another error command.
+    }
+    char command[MAX_COMMAND_LENGTH];
+    strncpy(command, raw_cmd, MAX_COMMAND_LENGTH - 1);
+    command[MAX_COMMAND_LENGTH - 1] = '\0';
 
     char *token = strtok(command, " ");
     
-    if (token == NULL || (strcmp(token, "DELETE") != 0 && strcmp(token, "QUERY") != 0)){
-        return 1; // Fail
+    if (!token || (strcmp(token, "DELETE") != 0 && strcmp(token, "QUERY") != 0)){
+        return ERROR_INVALID_COMMAND;
     }
 
-    char key[64];
-    char value[128];
+    char key[MAX_COMMAND_LENGTH];
+    char value[MAX_COMMAND_LENGTH];
+    bool id_found = false;
 
     while ((token = strtok(NULL, " ")) != NULL){
-        //printf("%s token\n",token);
-
-        if(sscanf(token, "%63[^=]=%127s", key, value) != 2){
+        
+        if(sscanf(token, "%69[^=]=%69s", key, value) != 2){
+            printf("CMS: Do not leave spaces between the equal sign.\n");
             continue;
-        } // Error validate this + check the size of char and vALUE . basically change the char and value
+        } 
         
         if (strcmp(key, "ID") == 0){
+            if (strlen(value) >= MAX_ID_LENGTH){
+                printf("CMS: ID value too long. %s\n",value); // make it yellow.
+                return ERROR_INVALID_FORMAT;
+            }
+
             strncpy(student_ID, value, MAX_ID_LENGTH - 1);
             student_ID[MAX_ID_LENGTH - 1] = '\0';
+            id_found = true;
+        }
+        else{
+            printf("CMS: Unknown argument key: %s\n", key);
+            return ERROR_INVALID_FORMAT;
         }
 
     }
-    return (student_ID[0] == '\0') ? 1: 0; // 
+    
+    if (!id_found){
+        return ERROR_MISSING_ARGUMENTS;
+    }
+
+    return STATUS_OK;
 }
 
 int insert_cmd_parser(const char *user_cmd, char *student_ID_buffer) {
@@ -124,13 +144,6 @@ int insert_cmd_parser(const char *user_cmd, char *student_ID_buffer) {
     }
 }
 
-int delete_command_parser(){
-
-    // Need to validate user input. 
-    // need to ensure user inserts every field
-
-
-}
 
 
 
@@ -138,30 +151,48 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
     char copy[MAX_COMMAND_LENGTH];
     strncpy(copy, user_cmd, sizeof(copy) - 1);
     copy[sizeof(copy) - 1] = '\0';
-
+    
     char *token = strtok(copy, " ");
     token = strtok(NULL, " ");
 
     if (!token){
-        printf("CMS: "COLOR_YELLOW "Please provide a subcommand (ALL, SUMMARY, STATISTICS)" COLOR_RESET "\n");
+        //printf("CMS: "COLOR_YELLOW "SHOW command requires a subcommand: ALL, SUMMARY, or STATISTICS" COLOR_RESET "\n");
+        print_status_message(ERROR_INVALID_COMMAND, "SHOW command requires a subcommand: ALL, SUMMARY, or STATISTICS\n");
         return;
     }
 
+    bool valid_subcommand = strcmp(token, "ALL") == 0 || strcmp(token, "SUMMARY") == 0 || strcmp(token, "STATISTICS") == 0;
+    if (!valid_subcommand){
+        //printf("CMS: "COLOR_YELLOW "Unknown Subcommand: %s" COLOR_RESET "\n", token);
+        print_status_message(ERROR_INVALID_COMMAND, "Unknown SHOW subcommand. Use ALL, SUMMARY, or STATISTICS\n");
+        return; 
+    }
+
+    if(!cli_context->is_database_open){
+    
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "SHOW command failed: Database not opened. Use OPEN command first\n");
+        return;
+    }
+
+    StatusCode status = STATUS_OK;
+
     if (strcmp(token, "ALL") == 0){
-        execute_show_all_students(cli_context->student_table);
+        status = execute_show_all_students(cli_context->student_table);
     }
     else if (strcmp(token, "SUMMARY") == 0){
-        execute_show_student_summary(cli_context->student_table);
+        status = execute_show_student_summary(cli_context->student_table);
     }
     else if (strcmp(token, "STATISTICS") == 0){
-        execute_advanced_statistics(cli_context->student_table);
-    }
-    else {
-        printf("CMS: Unknown SHOW subcommand: %s\n",token);
+        status = execute_advanced_statistics(cli_context->student_table);
     }
 
 
-
+    if (status != STATUS_OK){
+        print_status_message(status, "SHOW COMMAND FAILED\n");
+    }
+    else{
+        print_status_message(status, "SHOW command executed successfully");
+    }
 };
 
 
@@ -181,19 +212,18 @@ void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
 
 void handle_delete_command(const char *user_cmd,CLI_Context *cli_context){
 
+    StatusCode status = STATUS_OK;
+
     char student_ID[MAX_ID_LENGTH] = {0};
-    if(!delete_and_query_cmd_parser(user_cmd, cli_context, student_ID)){
-        
-        printf("DELETE AND QUERY PARSER WORKING\n");
-        printf("Student ID!!:%s\n",student_ID);
+    status = delete_and_query_cmd_parser(user_cmd, cli_context, student_ID);
+    if(status == STATUS_OK){
 
-        // Exec DB logic to delete
-        execute_delete_command(cli_context->student_table, cli_context->hash_table, student_ID);
-        //delete_student_record(cli_context->student_table,cli_context->hash_table,student_ID);
-
+        status = execute_delete_command(cli_context->student_table, cli_context->hash_table, student_ID);
+        print_status_message(status, "DELETE command success\n");
+        // Bug CMS: Error - Student not found: DELETE command success
     }
     else{
-        printf("Parser failed\n");
+        print_status_message(status, "DELETE command failed\n");
     };
 
 
@@ -235,14 +265,20 @@ void handle_update_command(const char *user_cmd,CLI_Context *cli_context){
 
 void handle_query_command(const char *user_cmd, CLI_Context *cli_context){
 
-
+    StatusCode status = STATUS_OK;
     char student_ID[MAX_ID_LENGTH] = {0};
-    if(!delete_and_query_cmd_parser(user_cmd, cli_context, student_ID)){
-        execute_query_command(cli_context->student_table, cli_context->hash_table, student_ID);
+
+    status = delete_and_query_cmd_parser(user_cmd, cli_context, student_ID);
+    if(status == STATUS_OK){
+        status = execute_query_command(cli_context->student_table, cli_context->hash_table, student_ID);
+        print_status_message(status, "QUERY command success\n");
     }
-
-
-};
+    else{
+        print_status_message(status, "QUERY command failed.\n");
+    }
+    
+    
+}
 
 
 void handle_save_command(const char *user_cmd,CLI_Context *cli_context){

@@ -8,6 +8,8 @@
 		"file_io.h": "c",
 		"hash_table.h": "c",
 		"database.h": "c",
-		"commands.h": "c"
+		"commands.h": "c",
+		"errors.h": "c",
+		"stdbool.h": "c"
 	}
 }

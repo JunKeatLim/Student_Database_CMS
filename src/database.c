@@ -5,7 +5,6 @@
 #include <math.h>
 #include "database.h"
 #include "file_io.h"
-#include "student_table.h"
 #include "commands.h"
 #include "utils.h"
 #include "constants.h"
@@ -30,17 +29,7 @@ static void load_students_from_file(FILE *database_file_ptr, StudentTable *stude
 }
 
 
-// Delete Helper functions
-static bool validate_delete_input(const StudentTable *student_table, const HashTable *student_hashtable, const char *student_ID){
 
-    if (!student_table || !student_hashtable || !student_ID){
-        printf("CMS: Invalid parameters for delete operation.\n");
-        return false;
-    }
-
-    return true;
-
-}
 
 // Insert helper functions
 static void get_user_input(char *buffer, int length) {
@@ -70,7 +59,9 @@ static void shift_student_and_update_index(StudentTable *student_table, HashTabl
 
 }
 
-static void delete_student_record(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID, int student_index){
+static StatusCode delete_student_record(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID, int student_index){
+
+
 
     if (student_index != student_table->row_count - 1){
         shift_student_and_update_index(student_table, student_hash_table, student_index);
@@ -79,28 +70,28 @@ static void delete_student_record(StudentTable *student_table, HashTable *studen
     student_table->row_count--;
     delete_student_from_hashtable(student_ID,student_hash_table);
 
+    return STATUS_OK;
+
 }
 
 
 
 // SHOW command Helper functions
-static float calculate_average_marks_of_students(StudentTable *student_table){
-
-    // Error validate this please
-    float avg_student_mark = 0.0;
+static StatusCode calculate_average_marks_of_students(StudentTable *student_table, float *average){
 
     for (int i = 0; i < student_table->row_count; i++){
 
-        avg_student_mark += student_table->students[i].mark;
+        *average += student_table->students[i].mark;
 
     }
 
-    return avg_student_mark / student_table->row_count;
+    return *average / student_table->row_count;
 
 }
 
 
-static void calculate_highest_and_lowest_mark_of_students(StudentTable *student_table, int *high_idx, int *low_idx, StudentSummary *student_summary){
+static StatusCode calculate_highest_and_lowest_mark_of_students(StudentTable *student_table, int *high_idx, int *low_idx, StudentSummary *student_summary){
+
 
     float max_mark = student_table->students[0].mark;
     float min_mark = student_table->students[0].mark;
@@ -138,16 +129,74 @@ static void calculate_highest_and_lowest_mark_of_students(StudentTable *student_
 
     student_summary->highest_count = max_count;
     student_summary->lowest_count = min_count;
+
+    return STATUS_OK;
+}
+
+static StatusCode show_student_summary(StudentTable *student_table, StudentSummary *student_summary){
+
+    if (student_table == NULL || student_summary == NULL){
+        return ERROR_NULL_POINTER;
+    }
+
+    // Database layer
+    float calculated_average_marks = 0.0;
+    StatusCode status = calculate_average_marks_of_students(student_table, &calculated_average_marks);
+
+    student_summary->average_student_mark = calculated_average_marks;
+
+    int high_idx;
+    int low_idx;
+    status = calculate_highest_and_lowest_mark_of_students(student_table, &high_idx, &low_idx, student_summary);
+    if (status != STATUS_OK){
+        return status;
+    }
+
+    student_summary->highest_student = student_table->students[high_idx];
+    student_summary->lowest_student = student_table->students[low_idx];
+    
+    return STATUS_OK;
+
+}
+
+static StatusCode display_all_students(StudentTable *student_table)
+{
+
+    if (student_table == NULL){
+        return ERROR_NULL_POINTER;
+    }
+
+    if(is_student_table_empty(student_table)){
+        printf("CMS: "COLOR_YELLOW"Student Table is currently empty."COLOR_RESET"\n");
+        return STATUS_OK;
+    }
+    printf("\n%-4s %-10s %-20s %-25s %-5s %-5s\n",
+            "No.",
+            "ID",
+            "Student Name", 
+            "Programme", 
+            "Mark",
+            "Hours Spent Studying");
+
+    printf("-------------------------------------------------------------------\n");
+
+    for (int i = 0; i < student_table->row_count; i++) 
+    {
+        printf("%-4d %-10s %-20s %-25s %-5.1f %-5.1f\n",
+            i+1,
+            student_table->students[i].ID,
+            student_table->students[i].name,
+            student_table->students[i].programme,
+            student_table->students[i].mark,
+            student_table->students[i].study_hours);
+    }
+    printf("-------------------------------------------------------------------\n");
+
+    return STATUS_OK;
 }
 
 // helper function to compare 2 float values
-static int compare_floats(const void *a, const void *b){
-    float fa = *(const float *)a;
-    float fb = *(const float *)b;
-    if (fa < fb) return -1;
-    if (fa > fb) return 1;
-return 0;
-}
+
 
 StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
     StudentStatistics stats = {0};
@@ -289,61 +338,6 @@ int add_student_to_student_table(StudentTable *student_table, Student new_studen
 }
 
 
-StudentSummary show_database_summary(StudentTable *student_table){
-
-    
-
-    StudentSummary student_summary = {0};
-    
-
-    // Database layer
-    student_summary.average_student_mark = calculate_average_marks_of_students(student_table);
-    int high_idx;
-    int low_idx;
-    calculate_highest_and_lowest_mark_of_students(student_table, &high_idx, &low_idx, &student_summary);
-    student_summary.highest_student = student_table->students[high_idx];
-    student_summary.lowest_student = student_table->students[low_idx];
-    
-    // if (calculate_average_marks_of_students(student_table, &average_mark)){
-    //     printf("Error in calculate average mark of students");
-    // }
-
-
-    //printf("Average mark of students is %.2f.\n", &average_mark);
-
-    return student_summary;
-
-}
-
-
-static void display_all_students(StudentTable *student_table)
-{
-    if (student_table->row_count == 0){
-        printf("CMS: "COLOR_RED"Not enough rows in student table."COLOR_RESET"\n");
-        return;
-    }
-    printf("\n%-4s %-10s %-20s %-25s %-5s %-5s\n",
-            "No.",
-            "ID",
-            "Student Name", 
-            "Programme", 
-            "Mark",
-            "Hours Spent Studying");
-
-    printf("-------------------------------------------------------------------\n");
-
-    for (int i = 0; i < student_table->row_count; i++) 
-    {
-        printf("%-4d %-10s %-20s %-25s %-5.1f %-5.1f\n",
-            i+1,
-            student_table->students[i].ID,
-            student_table->students[i].name,
-            student_table->students[i].programme,
-            student_table->students[i].mark,
-            student_table->students[i].study_hours);
-    }
-    printf("-------------------------------------------------------------------\n");
-}
 
 
 
@@ -427,36 +421,39 @@ static bool get_user_confirmation(char *response){
 
 
 // All DB Function wrappers are below
-void execute_show_student_summary(StudentTable *student_table){
-    if (student_table->row_count == 0) {
-        printf("CMS: "COLOR_RED"No student records found. Unable to show summary."COLOR_RESET"\n");
-        return;
+StatusCode execute_show_student_summary(StudentTable *student_table){
+
+    if(is_student_table_null(student_table)){
+        return ERROR_NULL_POINTER;
     }
 
-    StudentSummary student_summary = show_database_summary(student_table);
+    if(is_student_table_empty(student_table)){
+        printf("CMS: "COLOR_YELLOW"Student Table is currently empty."COLOR_RESET"\n");
+        return STATUS_OK;
+    }
+
+    StudentSummary student_summary = {0};
+
+    StatusCode status = show_student_summary(student_table, &student_summary);
+    if (status != STATUS_OK){
+        return status;
+    }
 
     printf("CMS: "COLOR_GREEN "SHOW SUMMARY SUCCESS" COLOR_RESET "\n");
     printf("Total number of students currently: %d\n", student_table->row_count);
     printf("Average mark of students: %.2f\n", student_summary.average_student_mark);
     print_mark_info("Highest mark",&student_summary.highest_student,student_summary.highest_count);
     print_mark_info("Lowest mark",&student_summary.lowest_student,student_summary.lowest_count);
-    // printf("Student with highest mark: %s scored (%.2f) and %d others. %d scored the same\n",
-    //     student_summary.highest_student.name,
-    //     student_summary.highest_student.mark,
-    //     (student_summary.highest_count) - 1);
-    // printf("Student with lowest mark: %s scored %.2f. %d scored the same\n",
-    //     student_summary.lowest_student.name,
-    //     student_summary.lowest_student.mark,
-    //     (student_summary.lowest_count) - 1);
-    
+
+    return STATUS_OK;
 }
 
-void execute_advanced_statistics(StudentTable *student_table){
+StatusCode execute_advanced_statistics(StudentTable *student_table){
     StudentStatistics stats = calculate_advanced_statistics(student_table);
     printf("Total number of students: %d\n", student_table->row_count);
     if (stats.has_statistics == 0){
         printf("CMS: "COLOR_RED "Not enough data (requires at least 2 students) to calculate advanced statistics." COLOR_RESET "\n");
-        return;
+        return ERROR_UNKNOWN;
     }
 
     printf("\nCMS: "COLOR_GREEN "ADVANCED STATISTICS" COLOR_RESET "\n");
@@ -483,10 +480,9 @@ void execute_advanced_statistics(StudentTable *student_table){
     else {
         printf("Correlation could not be calculated (data may be constant).\n");
     }
+
+    return STATUS_OK;
 }
-
-
-
 
 StatusCode execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata){
 
@@ -511,7 +507,7 @@ StatusCode execute_open_command(StudentTable *student_table, HashTable *student_
         return ERROR_MALLOC_FAILED;
     }
 
-    
+    // ERROR validate this function as well
     load_students_from_file(database_file_ptr, student_table, student_hash_table);
     fclose(database_file_ptr);
 
@@ -525,20 +521,31 @@ StatusCode execute_save_command(StudentTable *student_table){
     return status;
 }
 
-void execute_show_all_students(StudentTable *student_table){
+StatusCode execute_show_all_students(StudentTable *student_table){
     
 
-    display_all_students(student_table);
+    StatusCode status = display_all_students(student_table);
+    return status;
 
 }
 
-void execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID){
+StatusCode execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID){
+
+
+    if (is_student_table_null(student_table) || is_hash_table_null(hash_table)){
+        return ERROR_NULL_POINTER;
+    }
+
+    if (student_ID == NULL || strlen(student_ID) == 0 ){
+        printf("CMS: Missing student ID for QUERY command.\n");
+        return ERROR_MISSING_ARGUMENTS;
+    }
 
     // Use hash map to get student
     int index_of_student = query_student_from_hashmap(student_ID, hash_table);
     if (index_of_student == -1){
         printf("CMS: The record with ID=%s does not exist\n", student_ID);
-        return;
+        return ERROR_STUDENT_NOT_FOUND;
     }
     Student *queried_student = &student_table->students[index_of_student];
 
@@ -551,6 +558,7 @@ void execute_query_command(StudentTable *student_table, HashTable *hash_table, c
        queried_student->mark, 
        queried_student->study_hours);
 
+    return STATUS_OK;
 }
 
 void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params){
@@ -578,28 +586,29 @@ void execute_update_student_command(StudentTable *student_table, HashTable *stud
 
 }
 
-void execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID){
+StatusCode execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID){
 
     
-    if (!validate_delete_input(student_table, student_hash_table, student_ID)){
-        return;
+    if (is_hash_table_null(student_hash_table) || is_student_table_null(student_table) || !student_ID || strlen(student_ID) == 0 ){
+        return ERROR_NULL_POINTER;
     }
 
     int student_index = query_student_from_hashmap(student_ID, student_hash_table);
     if (student_index < 0) {
         printf("CMS: The record with ID=%s does not exist\n",student_ID);
-        return;
+        return ERROR_STUDENT_NOT_FOUND;
     }
 
     printf("CMS: Are you sure you want to delete record with ID=%s? Type \"Y\" to Confirm or type \"N\" to cancel.\n", student_ID);
     char response[10];
     if (!get_user_confirmation(response)){
         printf("CMS: "COLOR_YELLOW "Delete operation cancelled.\n" COLOR_RESET);
-        return;
+        return STATUS_OK; // Success because user cancelled the delete operation.
     }
+
     delete_student_record(student_table, student_hash_table, student_ID, student_index);
     printf("CMS: "COLOR_GREEN "Student %s deleted successfully.\n" COLOR_RESET, student_ID);
-
+    return STATUS_OK;
 };
 
 void execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID){

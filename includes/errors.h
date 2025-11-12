@@ -22,9 +22,14 @@ typedef enum {
     ERROR_INVALID_FORMAT,        // e.g., "INSERT 12345" (missing fields)
     ERROR_MISSING_ARGUMENTS,     // e.g., "INSERT ID=" (missing value)
 
+
     // System Errors
     ERROR_MALLOC_FAILED,          // For memory allocation
-    ERROR_UNKNOWN                 // Catch-all for unknown errors
+    ERROR_UNKNOWN,                 // Catch-all for unknown errors
+    ERROR_NULL_POINTER
+
 } StatusCode;
+
+
 
 #endif

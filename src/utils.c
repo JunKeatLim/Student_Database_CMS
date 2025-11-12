@@ -80,7 +80,7 @@ void print_status_message(StatusCode status, const char *context){
             printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Database not open: %s\n", context);
             break;
         case ERROR_INVALID_COMMAND:
-            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Invalid command: %s\n", context);
+            printf("\nCMS: "COLOR_YELLOW "Error" COLOR_RESET " - Invalid command: %s\n", context);
             break;
         case ERROR_INVALID_FORMAT:
             printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Invalid format: %s\n", context);
@@ -91,6 +91,9 @@ void print_status_message(StatusCode status, const char *context){
         case ERROR_MALLOC_FAILED:
             printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Memory allocation failed: %s\n", context);
             break;
+        case ERROR_NULL_POINTER:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " -One or more required data structures are not initialized: %s\n", context);
+            break;
         case ERROR_UNKNOWN:
         default:
             printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Unknown error occurred: %s\n", context);
@@ -98,5 +101,4 @@ void print_status_message(StatusCode status, const char *context){
     }
     printf(COLOR_RESET);
 }
-
 

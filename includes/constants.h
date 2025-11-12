@@ -36,19 +36,6 @@
 // CLI CONSTANTS
 #define MAX_COMMAND_LENGTH 70
 
-// Error handling for the entire CLI application
-typedef enum {
-    
-    CMS_SUCCESS = 0,
-
-    UPDATE_STUDENT_SUCESS = 0,
-    UPDATE_STUDENT_NOT_FOUND,
-    UPDATE_INVALID_FIELD,
-    
-    
-
-
-} CMSError;
 
 
 
