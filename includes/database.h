@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "student_table.h"
 #include "hash_table.h"
+#include "errors.h"
 
 typedef struct DatabaseMetaData {
     char name_of_database[20]; // data should be P5_1-CMS.txt // For the CLI name
@@ -40,7 +41,7 @@ void update_student_record(Student *updateStudent, HashTable *student_hashtable)
 
 // All command function wrappers goes here
 
-void execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata);
+StatusCode execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata);
 
 void execute_show_student_summary(StudentTable *student_table);
 
@@ -54,6 +55,6 @@ void execute_update_student_command(StudentTable *student_table, HashTable *stud
 
 void execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
 
-void execute_insert_command(StudentTable *student_table, HashTable *student_hash_table);
+void execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
 
 #endif

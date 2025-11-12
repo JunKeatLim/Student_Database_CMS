@@ -42,6 +42,23 @@ static bool validate_delete_input(const StudentTable *student_table, const HashT
 
 }
 
+// Insert helper functions
+static void get_user_input(char *buffer, int length) {
+    
+    fgets(buffer, length, stdin);
+    buffer[strcspn(buffer, "\n")] = 0;
+}
+
+static bool validate_insert_input(const StudentTable *student_table, const HashTable *student_hash_table){
+
+    if (!student_table || !student_hash_table){
+        printf("CMS: Invalid parameters for insert operation.\n");
+        return false;
+    }
+
+    return true;
+}
+
 static void shift_student_and_update_index(StudentTable *student_table, HashTable *student_hash_table, int student_index){
 
     int last_index = student_table->row_count-1;
@@ -203,6 +220,36 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
     stats.mode_range_count = max_count;
     stats.mode_range_start = mode_index * 10.0;
     stats.mode_range_end = (mode_index == 9) ? 100.0 : (mode_index * 10 + 9); // last range ends at 100
+
+    // correlation coefficient calculation
+    double sumX = 0.0; // sum of study hours
+    double sumY = 0.0; // sum of marks
+    double sumXY = 0.0; // sum of product of study hours and marks
+    double sumX2 = 0.0; // sum of squares of study hours
+    double sumY2 = 0.0; // sum of squares of marks
+    for (int i = 0; i < n; i++){
+        double x = student_table->students[i].study_hours;
+        double y = student_table->students[i].mark;
+        sumX += x;
+        sumY += y;
+        sumXY += x * y;
+        sumX2 += x * x;
+        sumY2 += y * y;
+    }
+
+    double numerator = n * sumXY - sumX * sumY;
+    double denominator1 = (n * sumX2 - sumX * sumX);
+    double denominator2 = (n * sumY2 - sumY * sumY);
+    if (denominator1 <= 0 || denominator2 <= 0){
+        stats.has_correlation = 0; // invalid correlation due to zero variance
+        stats.correlation_coefficient = 0.0;
+    }
+    else{
+        double denominator = sqrt(denominator1 * denominator2);
+        stats.correlation_coefficient = numerator / denominator;
+        stats.has_correlation = 1; // valid correlation calculated
+    }
+
 
     free(marks_array);
 
@@ -412,23 +459,42 @@ void execute_advanced_statistics(StudentTable *student_table){
         return;
     }
 
-    printf("CMS: "COLOR_GREEN "ADVANCED STATISTICS" COLOR_RESET "\n");
+    printf("\nCMS: "COLOR_GREEN "ADVANCED STATISTICS" COLOR_RESET "\n");
     printf("Median mark: %.2f\n", stats.median_mark);
     printf("Variance: %.2f\n", stats.variance);
     printf("Standard deviation: %.2f\n", stats.standard_deviation);
-    printf("Mode: %.2f - %.2f (Amount of students: %.2f)\n", stats.mode_range_start, stats.mode_range_end, stats.mode_range_count);
+    printf("Mode: %.2f - %.2f (Amount of students: %d)\n", stats.mode_range_start, stats.mode_range_end, stats.mode_range_count);
+    printf("\n--- Correlation Analysis (Mark vs. Study Hours) ---\n");
+    if (stats.has_correlation == 1) {
+        double r = stats.correlation_coefficient;
+        printf("Pearson Correlation (r): \t%.4f\n", r);
+        if (r > 0.7) {
+            printf("Strong positive correlation.\n");
+        } else if (r > 0.3) {
+            printf("Moderate positive correlation.\n");
+        } else if (r > -0.3) {
+            printf("Weak or no correlation.\n");
+        } else if (r > -0.7) {
+            printf("Moderate negative correlation.\n");
+        } else {
+            printf("Strong negative correlation.\n");
+        }
+    } 
+    else {
+        printf("Correlation could not be calculated (data may be constant).\n");
+    }
 }
 
 
 
-void execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata){
 
- 
+StatusCode execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata){
+
     FILE* database_file_ptr = open_database_file(); // Will make it dynamic in the future
 
     if (!database_file_ptr){
-        printf("CMS: "COLOR_RED "Failed" COLOR_RESET "to open database file\n");
-        return;
+        // printf("CMS: "COLOR_RED "Failed" COLOR_RESET "to open database file\n");
+        return ERROR_FILE_NOT_FOUND;
     }
 
     file_io_read_CMS_metadata(db_metadata,database_file_ptr);
@@ -437,26 +503,26 @@ void execute_open_command(StudentTable *student_table, HashTable *student_hash_t
     if (init_student_table(student_table)){
         perror("Error: failed to initialize student table\n");
         fclose(database_file_ptr);
-        return;
+        return ERROR_MALLOC_FAILED;
     }
     if (init_hash_table(student_hash_table)){
         perror("Error: Failed to initialize student hashtable.\n");
         fclose(database_file_ptr);
-        return;
+        return ERROR_MALLOC_FAILED;
     }
 
     
     load_students_from_file(database_file_ptr, student_table, student_hash_table);
     fclose(database_file_ptr);
 
-    printf("CMS: "COLOR_GREEN"The database file is successfully opened."COLOR_RESET"\n");
-
+    // printf("CMS: "COLOR_GREEN"The database file is successfully opened."COLOR_RESET"\n");
+    return STATUS_OK;
 }
 
-void execute_save_command(StudentTable *student_table){
+StatusCode execute_save_command(StudentTable *student_table){
 
-    save_file(student_table);
-
+    StatusCode status = save_file(student_table);
+    return status;
 }
 
 void execute_show_all_students(StudentTable *student_table){
@@ -536,12 +602,41 @@ void execute_delete_command(StudentTable *student_table, HashTable *student_hash
 
 };
 
-void execute_insert_command(StudentTable *student_table, HashTable *student_hash_table){
+void execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID){
 
-    // Make a new Student struct variable and store the fields inside student.
-    // Pass the student to add_student_to_student_table
-    // Pass the respective parameters into each function
-    
-    //insert_student_into_hashentry()
-    //add_student_to_student_table
+    if (!validate_insert_input(student_table, student_hash_table)) {
+        return;
+    }
+
+    Student new_student;
+    char buffer[20]; 
+
+    strcpy(new_student.ID, student_ID);
+
+    int student_index = query_student_from_hashmap(new_student.ID, student_hash_table);
+    if (student_index >= 0) {
+        printf("CMS: " COLOR_RED "Error: The record with ID %s already exists.\n" COLOR_RESET, new_student.ID);
+        return;
+    }
+
+    printf("Enter Name: ");
+    get_user_input(new_student.name, MAX_NAME_LENGTH);
+
+    printf("Enter Programme: ");
+    get_user_input(new_student.programme, MAX_PROGRAMME_LENGTH);
+
+    printf("Enter Mark: ");
+    get_user_input(buffer, 20);
+    new_student.mark = (float)atof(buffer); 
+
+    printf("Enter Study Hours: ");
+    get_user_input(buffer, 20);
+    new_student.study_hours = (float)atof(buffer);
+
+    int new_index = student_table->row_count;
+
+    insert_student_into_hashentry(new_student.ID, new_index, student_hash_table);
+    add_student_to_student_table(student_table, new_student);
+
+    printf("CMS: " COLOR_GREEN "Student %s inserted successfully.\n" COLOR_RESET, new_student.ID);
 }

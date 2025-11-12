@@ -4,7 +4,7 @@
 #include "file_io.h"
 #include "database.h"
 #include <inttypes.h>
-
+#include "error.h"
     
 // contains the logic for file input and output
 
@@ -82,35 +82,51 @@ int file_io_read_CMS_data(Student *student, FILE *db_file){
     return 0; // success
 }
 
-void save_file (StudentTable *table)
+StatusCode save_file (StudentTable *table)
 {
     FILE *fp = fopen(TXT_FILE_DATABASE, "w");
     if (!fp) {
-        printf("CMS: " COLOR_RED "Error opening file!\n" COLOR_RESET);
-        return;
+        // printf("CMS: " COLOR_RED "Error opening file!\n" COLOR_RESET);
+        return ERROR_FILE_CANNOT_WRITE;
     }
 
-    fprintf(fp, "Database Name: " TXT_FILE_DATABASE "\n");
-    fprintf(fp, "Authors: %s\n", AUTHORS);
-    fprintf(fp, "\nTable Name: "TABLE_NAME "\n");
-    fprintf(fp, "%s\t%s\t%s\t%s\t%s\n", 
+    if (fprintf(fp, "Database Name: " TXT_FILE_DATABASE "\n") < 0) {
+        fclose(fp);
+        return ERROR_FILE_WRITE_ERROR;
+    }
+    if (fprintf(fp, "Authors: %s\n", AUTHORS) < 0) {
+        fclose(fp);
+        return ERROR_FILE_WRITE_ERROR;
+    }
+    if (fprintf(fp, "\nTable Name: "TABLE_NAME "\n") < 0) {
+        fclose(fp);
+        return ERROR_FILE_WRITE_ERROR;
+    }
+    if (fprintf(fp, "%s\t%s\t%s\t%s\t%s\n", 
         "ID",
         "Name",
         "Programme",
         "Mark",
-        "Hours Spent Studying");
+        "Hours Spent Studying") < 0) {
+        fclose(fp);
+        return ERROR_FILE_WRITE_ERROR;
+    }
 
     for (int i = 0; i < table->row_count; ++i) {
-        fprintf(fp, "%s\t%s\t%s\t%.1f\t%.1f\n",
+        if (fprintf(fp, "%s\t%s\t%s\t%.1f\t%.1f\n",
             table->students[i].ID,
             table->students[i].name,
             table->students[i].programme,
             table->students[i].mark,
-            table->students[i].study_hours);
+            table->students[i].study_hours) < 0) {
+            fclose(fp);
+            return ERROR_FILE_WRITE_ERROR;
+        }
     }
 
     fclose(fp);
-    printf(COLOR_GREEN"Database saved successfully.\n"COLOR_RESET);
+    // printf(COLOR_GREEN"Database saved successfully.\n"COLOR_RESET);
+    return STATUS_OK;
 }
 
 #include "login.h"

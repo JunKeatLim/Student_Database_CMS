@@ -116,6 +116,14 @@ int delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_context, c
     return (student_ID[0] == '\0') ? 1: 0; // 
 }
 
+int insert_cmd_parser(const char *user_cmd, char *student_ID_buffer) {
+    if (sscanf(user_cmd, "INSERT ID=%19[^ \n]", student_ID_buffer) == 1) {
+        return 0;
+    } else {
+        return 1;
+    }
+}
+
 int delete_command_parser(){
 
     // Need to validate user input. 
@@ -127,7 +135,6 @@ int delete_command_parser(){
 
 
 void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
-
     char copy[MAX_COMMAND_LENGTH];
     strncpy(copy, user_cmd, sizeof(copy) - 1);
     copy[sizeof(copy) - 1] = '\0';
@@ -160,8 +167,15 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
 
 void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
     (void)user_cmd;
-    execute_open_command(cli_context->student_table, cli_context->hash_table, cli_context->db_metadata);
+    StatusCode status = execute_open_command(cli_context->student_table, cli_context->hash_table, cli_context->db_metadata);
     
+    if (status == STATUS_OK) {
+        printf("CMS: " COLOR_GREEN "Database file opened successfully.\n" COLOR_RESET);
+        cli_context->is_database_open = 1;
+    } else {
+        cli_context->is_database_open = 0;
+        print_status_message(status, cli_context->db_metadata->name_of_database);
+    }
 };
 
 
@@ -192,6 +206,14 @@ void handle_insert_command(const char *user_cmd,CLI_Context *cli_context){
     // Put the insert function from database.c here.
     // Reference handle update command.
 
+    char student_ID[MAX_ID_LENGTH] = {0};
+
+    if(!insert_cmd_parser(user_cmd, student_ID)) {
+        execute_insert_command(cli_context->student_table, cli_context->hash_table, student_ID);
+    
+    } else {
+        printf("Parser failed. Expected format: INSERT ID=<student_id>\n");
+    }
 
 };
 
@@ -226,8 +248,16 @@ void handle_query_command(const char *user_cmd, CLI_Context *cli_context){
 void handle_save_command(const char *user_cmd,CLI_Context *cli_context){
 
     (void)user_cmd;
-    execute_save_command(cli_context->student_table);
-
+    if (cli_context->is_database_open == 0){
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        return;
+    }
+    StatusCode status = execute_save_command(cli_context->student_table);
+    if (status == STATUS_OK) {
+        print_status_message(STATUS_OK, "File is saved successfully.");
+    } else {
+        print_status_message(status, "Error saving file.");
+    }
 };
 
 

@@ -3,7 +3,7 @@
 #include "login.h"
 #include <stdio.h>
 #include "database.h"
-
+#include "error.h"
 
 
 
@@ -11,6 +11,7 @@ typedef struct CLI_Context {
     StudentTable *student_table;
     HashTable *hash_table;
     DatabaseMetaData *db_metadata;
+    int is_database_open;
 } CLI_Context;
 
 typedef void (*CommandFunc)(const char *user_cmd, CLI_Context *cli_context);
@@ -45,7 +46,7 @@ void handle_save_command(const char *user_cmd, CLI_Context *cli_context);
 
 
 // Open cmd
-void execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata);
+StatusCode execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata);
 
 // Show cmd variants
 void execute_show_student_summary(StudentTable *student_table);
@@ -67,7 +68,7 @@ void execute_update_student_command(StudentTable *student_table, HashTable *stud
 void execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
 
 // Save cmd
-void execute_save_command(StudentTable *student_table);
+StatusCode execute_save_command(StudentTable *student_table);
 
 
 void open_login_database(LoginTable *login_table);

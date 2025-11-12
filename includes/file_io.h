@@ -12,7 +12,7 @@ void file_io_read_CMS_metadata(DatabaseMetaData *db_metadata, FILE *db_file);
 
 int file_io_read_CMS_data(Student *student, FILE *db_file);
 
-void save_file(StudentTable *table);
+StatusCode save_file(StudentTable *table);
 
 int file_io_read_login_data(Login *login, FILE *login_file);
 

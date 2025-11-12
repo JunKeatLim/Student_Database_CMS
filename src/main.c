@@ -50,6 +50,7 @@ int main(){
     HashTable student_hash_table;
     LoginTable login_table;
     CLI_Context cli_context = { .student_table=&student_table, .hash_table=&student_hash_table, .db_metadata=&db_metadata };
+    cli_context.is_database_open = 0;
 
     print_declaration_of_non_plagiarism();
     open_login_database(&login_table);

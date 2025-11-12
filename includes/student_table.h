@@ -30,11 +30,12 @@ typedef struct StudentStatistics{
     double variance;
     double standard_deviation;
     // Mode will be done with 3 fields
-    float mode_range_count;
+    int mode_range_count;
     float mode_range_start;
     float mode_range_end;
     int has_statistics; // To indicate if statistics are valid before printing
-    // More fields can be added for correlation analysis, histograms, etc.
+    double correlation_coefficient;
+    int has_correlation; // To indicate if correlation is valid before printing
 } StudentStatistics;
 
 

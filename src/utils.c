@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "database.h"
-
+#include "constants.h"
 
 // util functions
 
@@ -47,6 +47,56 @@ void print_mark_info(const char* label, const Student *student, int count){
 
 }
 
-
+void print_status_message(StatusCode status, const char *context){
+    switch (status) {
+        case STATUS_OK:
+            printf("\nCMS: "COLOR_GREEN "Success" COLOR_RESET " - %s\n", context);
+            break;
+        case ERROR_FILE_NOT_FOUND:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - File not found: %s\n", context);
+            break;
+        case ERROR_FILE_PERMISSION_DENIED:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Permission denied for file: %s\n", context);
+            break;
+        case ERROR_FILE_READ_ERROR:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - File read error: %s\n", context);
+            break;
+        case ERROR_FILE_WRITE_ERROR:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - File write error: %s\n", context);
+            break;
+        case ERROR_FILE_CANNOT_WRITE:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Cannot write to file: %s\n", context);
+            break;
+        case ERROR_STUDENT_ALREADY_EXISTS:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Student already exists: %s\n", context);
+            break;
+        case ERROR_STUDENT_NOT_FOUND:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Student not found: %s\n", context);
+            break;
+        case ERROR_DATABASE_FULL:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Database full: %s\n", context);
+            break;
+        case ERROR_DATABASE_NOT_OPEN:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Database not open: %s\n", context);
+            break;
+        case ERROR_INVALID_COMMAND:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Invalid command: %s\n", context);
+            break;
+        case ERROR_INVALID_FORMAT:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Invalid format: %s\n", context);
+            break;
+        case ERROR_MISSING_ARGUMENTS:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Missing arguments: %s\n", context);
+            break;
+        case ERROR_MALLOC_FAILED:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Memory allocation failed: %s\n", context);
+            break;
+        case ERROR_UNKNOWN:
+        default:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Unknown error occurred: %s\n", context);
+            break;
+    }
+    printf(COLOR_RESET);
+}
 
 
