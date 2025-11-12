@@ -1,6 +1,6 @@
 #ifndef COMMANDS_H
 #define COMMANDS_H
-
+#include "login.h"
 #include <stdio.h>
 #include "database.h"
 
@@ -70,7 +70,7 @@ void execute_delete_command(StudentTable *student_table, HashTable *student_hash
 void execute_save_command(StudentTable *student_table);
 
 
-
+void open_login_database(LoginTable *login_table);
 
 
 int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_params);

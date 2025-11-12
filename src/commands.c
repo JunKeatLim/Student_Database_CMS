@@ -244,3 +244,33 @@ CommandEntry commands[] = {
     {.name=NULL,.func=NULL}
     
 };
+
+#include "login.h"
+
+void open_login_database(LoginTable *login_table)
+{
+    FILE* login_file_ptr = open_login_file();
+
+    if (!login_file_ptr)
+    {
+        printf("CMS: "COLOR_RED "Failed" COLOR_RESET "to open login file\n");
+    }
+
+    if(init_login_table(login_table))
+    {
+        perror("Error: failed to initialize login table\n");
+    }
+
+    Login temp_login;
+
+    while(!(file_io_read_login_data(&temp_login, login_file_ptr)))
+    {
+        if (add_login_to_login_table(login_table, temp_login) != 0)
+        {
+            printf("CMS: Failed to add login - error.\n");
+        }
+        int login_index = login_table->row_count -1;
+    }
+    fclose(login_file_ptr );
+    printf("CMS: "COLOR_GREEN"The database file is successfully opened."COLOR_RESET);
+}

@@ -112,3 +112,51 @@ void save_file (StudentTable *table)
     fclose(fp);
     printf(COLOR_GREEN"Database saved successfully.\n"COLOR_RESET);
 }
+
+#include "login.h"
+
+FILE* open_login_file(){
+    // FYI , make this dynamic in the future
+    // Basically put in a parameter for what file to open to prevent hardcoding
+    FILE *fp = fopen(TXT_FILE_LOGIN, "r");
+
+    if (fp == NULL){
+        return NULL;
+    }
+
+    return fp;
+}
+
+int file_io_read_login_data(Login *login, FILE *login_file){
+    //FILE *fp;
+    
+    char login_buffer[255];
+    //fp = fopen("P5_1-CMS.txt", "r");
+
+    if(!fgets(login_buffer, sizeof(login_buffer), login_file)){
+        return 1;
+    }
+
+    // while (fgets(student_buffer, sizeof(student_buffer), login_file)){
+
+    //     line_number++;
+    //     int fields_read = sscanf(student_buffer, "%19[^\t]\t%49[^\t]\t%49[^\t]\t%f", student->ID, student->name, student->programme, &student->mark);
+
+    //     if (fields_read != 4){
+    //         perror("Warning: line %d malformed, skipping %s\n", line_number);
+    //     }
+        
+    // }
+
+    if (sscanf(login_buffer, "%49[^\t]\t%49[^\t]\t%19[^\t]\t%9[^\t]",
+        login->name, 
+        login->email, 
+        login->password, 
+        login->status) != 4){
+        printf("Error hehe\n");
+        return 1;
+    }
+
+    printf("%s %s %s %s\n", login->name, login->email, login->password, login->status);
+    return 0; // success
+}

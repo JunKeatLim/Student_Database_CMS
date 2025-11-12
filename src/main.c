@@ -6,6 +6,7 @@
 #include "utils.h"
 #include "commands.h"
 #include "constants.h"
+#include "login.h"
 #include "student_table.h"
 
 
@@ -47,9 +48,28 @@ int main(){
     DatabaseMetaData db_metadata;
     StudentTable student_table;
     HashTable student_hash_table;
+    LoginTable login_table;
     CLI_Context cli_context = { .student_table=&student_table, .hash_table=&student_hash_table, .db_metadata=&db_metadata };
 
     print_declaration_of_non_plagiarism();
+    open_login_database(&login_table);
+    int status;
+    while (1)
+    {
+        char inputEmail[MAX_EMAIL_LENGTH];
+        char inputPassword[MAX_PASSWORD_LENGTH];
+        printf("\nPlease enter your email: ");
+        fgets(inputEmail, sizeof(inputEmail), stdin);
+        inputEmail[strcspn(inputEmail, "\n")] = '\0';
+        printf("Please enter your password: ");
+        fgets(inputPassword, sizeof(inputPassword), stdin);
+        inputPassword[strcspn(inputPassword, "\n")] = '\0';
+        status = check_login(&login_table, inputEmail, inputPassword);
+        if(status != 0)
+        {
+            break;
+        }
+    }
 
     while (1){
 

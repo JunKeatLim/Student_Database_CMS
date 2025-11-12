@@ -1,0 +1,3 @@
+Name	Email		Password	Status
+John	john1@staff.com	password123	Staff
+Bob	bob@student.com	123password	Student
