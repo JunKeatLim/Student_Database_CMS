@@ -8,8 +8,11 @@
 #define COLOR_RESET "\033[0m"
 
 
-
+// TEXT FILE CONSTANTS
 #define TXT_FILE_DATABASE "P5_1-CMS.txt"
+#define AUTHORS "Erfan, Chee Long, Jun Keat, Joel, Jia Rong"
+#define TABLE_NAME "StudentRecords"
+
 // DATABASE CONSTANTS
 #define MIN_MARK 0.0
 #define MAX_MARK 100.0

@@ -1,15 +1,72 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "database.h"
+#include <stdbool.h>
 #include <math.h>
+#include "database.h"
+#include "file_io.h"
+#include "student_table.h"
 #include "commands.h"
-
-// Declare constants for hashmap use
-static const int PRIME_SIZES[] = {11, 23, 47, 97, 197, 397, 797, 1597};
-static const int PRIME_SIZES_COUNT = 8;
+#include "utils.h"
+#include "constants.h"
 
 
+
+// Open helper functions
+static void load_students_from_file(FILE *database_file_ptr, StudentTable *student_table, HashTable *student_hash_table){
+    Student temp_student;
+
+    while (!(file_io_read_CMS_data(&temp_student, database_file_ptr))){
+        if (add_student_to_student_table(student_table, temp_student) != 0){
+            printf("CMS: Failed to add student - error.\n");
+            }
+
+        int student_index = student_table->row_count - 1;
+                
+        if (insert_student_into_hashentry(temp_student.ID, student_index, student_hash_table) != 0){
+            printf("CMS: Failed to add student to hash table.\n");
+            }   
+        }
+}
+
+
+// Delete Helper functions
+static bool validate_delete_input(const StudentTable *student_table, const HashTable *student_hashtable, const char *student_ID){
+
+    if (!student_table || !student_hashtable || !student_ID){
+        printf("CMS: Invalid parameters for delete operation.\n");
+        return false;
+    }
+
+    return true;
+
+}
+
+static void shift_student_and_update_index(StudentTable *student_table, HashTable *student_hash_table, int student_index){
+
+    int last_index = student_table->row_count-1;
+    Student *shifted_student = &student_table->students[last_index];
+
+    student_table->students[student_index] = *shifted_student;
+
+    update_hashtable(student_hash_table, shifted_student->ID, student_index);
+
+}
+
+static void delete_student_record(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID, int student_index){
+
+    if (student_index != student_table->row_count - 1){
+        shift_student_and_update_index(student_table, student_hash_table, student_index);
+    }
+
+    student_table->row_count--;
+    delete_student_from_hashtable(student_ID,student_hash_table);
+
+}
+
+
+
+// SHOW command Helper functions
 static float calculate_average_marks_of_students(StudentTable *student_table){
 
     // Error validate this please
@@ -72,7 +129,7 @@ static int compare_floats(const void *a, const void *b){
     float fb = *(const float *)b;
     if (fa < fb) return -1;
     if (fa > fb) return 1;
-    return 0;
+return 0;
 }
 
 StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
@@ -155,22 +212,6 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
 
 // contains the data structures for the database
 
-// Initialization of data structures
-int init_student_table(StudentTable *student_table){
-
-
-    student_table->row_count = 0;
-    student_table->capacity = 10;
-    student_table->students = malloc(student_table->capacity * sizeof(Student));
-
-    if (!student_table->students){
-        perror("malloc failed for students array in student table");
-        return 1;
-    }
-
-   return 0;
-
-}
 
 int add_student_to_student_table(StudentTable *student_table, Student new_student){
 
@@ -201,18 +242,6 @@ int add_student_to_student_table(StudentTable *student_table, Student new_studen
 }
 
 
-// Free memory
-void free_student_table(StudentTable *student_table){
-
-    if (!student_table) return;
-    free(student_table->students);
-
-}
-
-
-
-
-
 StudentSummary show_database_summary(StudentTable *student_table){
 
     
@@ -240,310 +269,279 @@ StudentSummary show_database_summary(StudentTable *student_table){
 }
 
 
-uint32_t hash_function_fnv1a(const char *student_id){
-    uint32_t hash_value = FNV_OFFSET;
-    while(*student_id){
-        hash_value ^= (unsigned char)(*student_id++); // XOR operation
-        hash_value *= FNV_PRIME;
-    }
-
-    return hash_value;
-
-}
-
-// HashTable* init_hash_table(int size){
-
-//     HashTable* student_hash_table = malloc(sizeof(HashTable));
-//     student_hash_table->size = size;
-//     student_hash_table->count = 0;
-//     student_hash_table->hash_entries_buckets = calloc(size, sizeof(HashEntry*));
-//     student_hash_table->prime_index = 0;
-
-//     return student_hash_table;
-
-// }
-
-int init_hash_table(HashTable *student_hash_table){
-
-
-    student_hash_table->count = 0;
-    student_hash_table->prime_index = 0;
-    student_hash_table->size = PRIME_SIZES[0];
-    student_hash_table->hash_entries_buckets = calloc(student_hash_table->size, sizeof(HashEntry*));
-    if (!student_hash_table->hash_entries_buckets){
-        perror("Failed to allocate buckets for hash table ( init hash table func )");
-        return 1;
-    }
-
-    return 0;
-
-}
-
-void free_hash_table(HashTable *hash_table){
-
-    if (!hash_table || !hash_table->hash_entries_buckets) return;
-
-    // Loop through the linkedlist and free each node then free hash_table array
-    for (int i = 0; i < hash_table->size; i++){
-        HashEntry *entry = hash_table->hash_entries_buckets[i];
-        
-        while (entry){
-            HashEntry *next = entry->next;
-            free(entry);
-            entry = next;
-        }
-    }
-
-    free(hash_table->hash_entries_buckets);
-}
-// Comments to explain what this function does so that i dont get lost anymore
-// This function resizes the hash table to a larger prime number when needed.
-// 1. Check if the hash_table has reached the maximum prime index in PRIME_SIZES.
-//    If yes, we cannot resize further and return.
-// 2. Increment the hash_table's prime_index to point to the next prime number.
-// 3. Set new_size to the prime number at the updated prime_index.
-// 4. Allocate a new array of hash entry pointers (buckets) of size new_size using calloc.
-//    - calloc initializes all elements to NULL, which represents empty buckets.
-//    - If allocation fails, print an error and return.
-// 5. Loop through all existing buckets in the old hash table (from index 0 to old size - 1):
-//    a. For each bucket, get the head of the linked list (entry pointer).
-//    b. Traverse the linked list using a while loop, because each bucket may contain multiple entries (chained due to collisions).
-//       i. Save the next node in a temporary pointer 'next' so we don't lose the rest of the list when re-linking.
-//       ii. entry->next = new_buckets[index] links the current node to the existing list in the new bucket so that when you set 
-//       new_buckets[index] = entry, the current node becomes the new head of that linked list.   
-//       iii. Compute the new hash index for the current entry based on the new table size.
-//       iv. Insert the current entry at the head of the corresponding bucket in the new bucket array.
-//       V. Move to the next node using the saved 'next' pointer.
-// 6. After all entries are rehashed and linked into the new bucket array:
-//    - Free the old bucket array (but NOT the entries themselves, since they are reused).
-//    - Update hash_table->hash_entries_buckets to point to the new array.
-//    - Update hash_table->size to the new_size.
-
-
-void resize_hashtable(HashTable *hash_table){
-    
-    if(hash_table->prime_index + 1 >= PRIME_SIZES_COUNT){
-        // Reached max limit for hash table size
-        return;
-    }
-
-    int new_prime_index = hash_table->prime_index + 1;
-    int new_size = PRIME_SIZES[new_prime_index];
-
-    HashEntry **new_buckets = calloc(new_size, sizeof(HashEntry *));
-    if (!new_buckets){
-        perror("Failed to allocate new buckets for hash table resize");
-        return;
-    }
-    
-    int hash_table_old_size = hash_table->size;
-
-    // Rehash all existing entries into the new bucket array
-    for (int i = 0; i < hash_table_old_size; i++){
-        HashEntry *entry = hash_table->hash_entries_buckets[i];
-        while(entry){
-            HashEntry *next = entry->next; 
-
-            // Compute new bucket index
-            uint32_t hash_value = hash_function_fnv1a(entry->ID);
-            int new_index = hash_value % new_size;
-
-            // Insert at the head of new bucket
-            entry->next = new_buckets[new_index];
-            new_buckets[new_index] = entry;
-
-
-            entry = next;
-        }
-    }
-
-    free(hash_table->hash_entries_buckets);
-
-    // update the hash table after resizing
-    hash_table->prime_index = new_prime_index;
-    hash_table->hash_entries_buckets = new_buckets;
-    hash_table->size = new_size;
-    
-}
-
-
-int insert_student_into_hashentry(char *student_ID, int student_index, HashTable *student_hash_table){
-
-
-    uint32_t raw_hash = hash_function_fnv1a(student_ID);
-    int bucket_index = raw_hash % student_hash_table->size;
-
-    // Check hash entries to see if there is existing key in the linkedlist ( avoid duplicates! )
-    HashEntry *entry = student_hash_table->hash_entries_buckets[bucket_index];
-    while (entry){
-        if (strcmp(entry->ID, student_ID) == 0){
-            // Key already exists
-            return 1;
-        }
-
-        entry = entry->next;
-    }
-
-    // Check load factor to see if resize is needed
-    
-    if ((double)(student_hash_table->count + 1) / student_hash_table->size > 0.75){
-        resize_hashtable(student_hash_table);
-        printf("Resized happened");
-        raw_hash = hash_function_fnv1a(student_ID);
-        bucket_index = raw_hash % student_hash_table->size;
-    }
-
-    // New hash entry
-    HashEntry *new_hash_entry = calloc(1, sizeof(HashEntry));
-    if (!new_hash_entry){
-        perror("Error with malloc , allocating memory to new hash entry");
-        return 2; // Memory allocation failure. Time to assign constants for errors
-    }
-    strncpy(new_hash_entry->ID, student_ID, sizeof(new_hash_entry->ID) - 1);
-    new_hash_entry->ID[sizeof(new_hash_entry->ID) - 1] = '\0';
-
-    new_hash_entry->value = student_index;
-
-
-    // insert to the hash table
-    new_hash_entry->next = student_hash_table->hash_entries_buckets[bucket_index];
-    student_hash_table->hash_entries_buckets[bucket_index] = new_hash_entry;
-
-    student_hash_table->count++;
-    printf("\n\nThe ID inserted and index in hashmap is %s and %d\n",student_ID,bucket_index);
-    printf("Successfully inserted\n");
-
-    return 0;
-}
-
-
-int delete_student_from_hashtable(const char *student_ID, HashTable *student_hash_table){
-
-    int bucket_index = hash_function_fnv1a(student_ID) % student_hash_table->size;
-
-    HashEntry *current_hash_entry = student_hash_table->hash_entries_buckets[bucket_index];
-    HashEntry *prev = NULL;
-    // Uses two pointers. One for current hashentry and the other for the previous NODE if any of current hash entry
-    while (current_hash_entry != NULL){
-        if (strcmp(current_hash_entry->ID, student_ID) == 0){
-
-            // delete
-            if (prev == NULL){
-                // This executes when the entry is at the head of the node. There is no previous node
-                student_hash_table->hash_entries_buckets[bucket_index] = current_hash_entry->next;
-
-            }
-            else{
-                prev->next = current_hash_entry->next;
-            }
-            
-            free(current_hash_entry);
-            student_hash_table->count--;
-            return 0;
-        }
-
-        prev = current_hash_entry;
-        current_hash_entry = current_hash_entry->next;
-            
-    }
-
-    return 1; // not found
-}
-
-
-
-int query_student_from_hashmap(const char *student_ID, HashTable *student_hash_table){
-
-    uint32_t raw_hash = hash_function_fnv1a(student_ID);
-    int bucket_index = raw_hash % student_hash_table->size;
-    HashEntry *entry = student_hash_table->hash_entries_buckets[bucket_index];
-    printf("\n\nBucket INDEX: %d\n", bucket_index);
-
-    while (entry){
-        if (strcmp(entry->ID, student_ID) == 0){
-            
-            return entry->value;
-        }
-        entry = entry->next;
-    }
-    return -1; // Not found;
-
-}
-
-void display_all_students(StudentTable *student_table)
+static void display_all_students(StudentTable *student_table)
 {
-    printf("\n%-4s %-10s %-20s %-25s %-5s\n",
+    if (student_table->row_count == 0){
+        printf("CMS: "COLOR_RED"Not enough rows in student table."COLOR_RESET"\n");
+        return;
+    }
+    printf("\n%-4s %-10s %-20s %-25s %-5s %-5s\n",
             "No.",
             "ID",
             "Student Name", 
             "Programme", 
-            "Mark");
+            "Mark",
+            "Hours Spent Studying");
 
     printf("-------------------------------------------------------------------\n");
 
     for (int i = 0; i < student_table->row_count; i++) 
     {
-        printf("%-4d %-10s %-20s %-25s %-5.1f\n",
+        printf("%-4d %-10s %-20s %-25s %-5.1f %-5.1f\n",
             i+1,
             student_table->students[i].ID,
             student_table->students[i].name,
             student_table->students[i].programme,
-            student_table->students[i].mark);
+            student_table->students[i].mark,
+            student_table->students[i].study_hours);
     }
+    printf("-------------------------------------------------------------------\n");
 }
 
 
 
-void delete_student_record(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID)
-{
-    // Get record using hashmap
-    int student_index = query_student_from_hashmap(student_ID, student_hash_table);
-    if (student_index < 0){
-        printf("Student not found!\n");
+// Update helper functions
+
+static bool validate_update_params(const UpdateStudentParams *params){
+
+    if (params->update_mark_flag && (params->mark < 0.0 || params->mark > 100.0)){
+
+        printf("CMS: Mark must be between 0 and 100.\n");
+        return false;
+
+    }
+
+    if (params->update_study_hours_flag && params->study_hours < 0){
+        printf("CMS: Study hours cannot be negative.\n");
+        return false;
+    }
+
+    if (params->update_name_flag && strlen(params->name) == 0){
+        printf("CMS: Name cannot be empty.\n");
+        return false;
+    }
+
+    return true;
+
+
+}
+
+
+static void apply_student_updates(Student *student, UpdateStudentParams *update_params){
+
+    if (update_params->update_name_flag) {
+
+        strncpy(student->name, update_params->name, MAX_NAME_LENGTH);
+        student->name[MAX_NAME_LENGTH - 1] = '\0';
+    }
+
+    if (update_params->update_programme_flag) {
+            
+        strncpy(student->programme, update_params->programme, MAX_PROGRAMME_LENGTH);
+        student->programme[MAX_PROGRAMME_LENGTH - 1] = '\0';
+    }
+
+    if (update_params->update_mark_flag) {
+            
+        student->mark = update_params->mark;
+    }
+
+    if (update_params->update_study_hours_flag) {
+            
+        student->study_hours = update_params->study_hours;
+    }
+
+}
+
+// Put this somewhere else plz // COmplete this tomorrow first thing // This is a delete helper function
+static bool get_user_confirmation(char *response){
+
+    if (fgets(response,sizeof(response),stdin) == NULL){
+        printf("CMS: Error reading input.\n");
+        return false;
+    }
+
+    response[strcspn(response, "\n")] = '\0';
+
+
+    if (strcmp(response, "Y") == 0 || strcmp(response, "y") == 0){
+        return true;
+    }
+    else if (strcmp(response, "N") == 0 || strcmp(response, "n") == 0){
+        return false;
+    }
+
+    printf("CMS: Invalid input. Please type Y or N.\n");
+    return false;
+
+}
+
+
+
+
+// All DB Function wrappers are below
+void execute_show_student_summary(StudentTable *student_table){
+    if (student_table->row_count == 0) {
+        printf("CMS: "COLOR_RED"No student records found. Unable to show summary."COLOR_RESET"\n");
         return;
     }
 
-    int last_index = student_table->row_count - 1;
-    if (student_index != last_index){
+    StudentSummary student_summary = show_database_summary(student_table);
 
-        Student *shifted_student = &student_table->students[last_index];
-        
-        
-        // Update hashmap here for moved student
-        student_table->students[student_index] = *shifted_student;
+    printf("CMS: "COLOR_GREEN "SHOW SUMMARY SUCCESS" COLOR_RESET "\n");
+    printf("Total number of students currently: %d\n", student_table->row_count);
+    printf("Average mark of students: %.2f\n", student_summary.average_student_mark);
+    print_mark_info("Highest mark",&student_summary.highest_student,student_summary.highest_count);
+    print_mark_info("Lowest mark",&student_summary.lowest_student,student_summary.lowest_count);
+    // printf("Student with highest mark: %s scored (%.2f) and %d others. %d scored the same\n",
+    //     student_summary.highest_student.name,
+    //     student_summary.highest_student.mark,
+    //     (student_summary.highest_count) - 1);
+    // printf("Student with lowest mark: %s scored %.2f. %d scored the same\n",
+    //     student_summary.lowest_student.name,
+    //     student_summary.lowest_student.mark,
+    //     (student_summary.lowest_count) - 1);
+    
+}
 
-        update_hashtable(student_hash_table, student_ID, student_index);
-
-        
-
+void execute_advanced_statistics(StudentTable *student_table){
+    StudentStatistics stats = calculate_advanced_statistics(student_table);
+    printf("Total number of students: %d\n", student_table->row_count);
+    if (stats.has_statistics == 0){
+        printf("CMS: "COLOR_RED "Not enough data (requires at least 2 students) to calculate advanced statistics." COLOR_RESET "\n");
+        return;
     }
 
-    student_table->row_count--;
-    // Delete student from hashtable
-    delete_student_from_hashtable(student_ID, student_hash_table);
+    printf("CMS: "COLOR_GREEN "ADVANCED STATISTICS" COLOR_RESET "\n");
+    printf("Median mark: %.2f\n", stats.median_mark);
+    printf("Variance: %.2f\n", stats.variance);
+    printf("Standard deviation: %.2f\n", stats.standard_deviation);
+    printf("Mode: %.2f - %.2f (Amount of students: %.2f)\n", stats.mode_range_start, stats.mode_range_end, stats.mode_range_count);
+}
+
+
+
+void execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata){
+
+ 
+    FILE* database_file_ptr = open_database_file(); // Will make it dynamic in the future
+
+    if (!database_file_ptr){
+        printf("CMS: "COLOR_RED "Failed" COLOR_RESET "to open database file\n");
+        return;
+    }
+
+    file_io_read_CMS_metadata(db_metadata,database_file_ptr);
+            
+    // At this piece of code , we will initialize all the datastructures since we opened the file
+    if (init_student_table(student_table)){
+        perror("Error: failed to initialize student table\n");
+        fclose(database_file_ptr);
+        return;
+    }
+    if (init_hash_table(student_hash_table)){
+        perror("Error: Failed to initialize student hashtable.\n");
+        fclose(database_file_ptr);
+        return;
+    }
+
+    
+    load_students_from_file(database_file_ptr, student_table, student_hash_table);
+    fclose(database_file_ptr);
+
+    printf("CMS: "COLOR_GREEN"The database file is successfully opened."COLOR_RESET"\n");
 
 }
 
-int update_hashtable(HashTable *hash_table, const char *student_ID, int new_index){
+void execute_save_command(StudentTable *student_table){
 
-    if (!hash_table || !student_ID) {
-        return 0;
-    } 
+    save_file(student_table);
 
-    // Compute bucket
-    uint32_t hash = hash_function_fnv1a(student_ID);
-    int new_bucket_index = hash % hash_table->size;
-    HashEntry *entry = hash_table->hash_entries_buckets[new_index];
-
-    while(entry){
-
-        if(strcmp(entry->ID, student_ID) == 0){
-            entry->value = new_bucket_index; // Update index with the new index  in student array after swap-delete
-            return 1;
-        }
-        entry = entry->next;
-    }
-
-    return 0;
 }
 
+void execute_show_all_students(StudentTable *student_table){
+    
+
+    display_all_students(student_table);
+
+}
+
+void execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID){
+
+    // Use hash map to get student
+    int index_of_student = query_student_from_hashmap(student_ID, hash_table);
+    if (index_of_student == -1){
+        printf("CMS: The record with ID=%s does not exist\n", student_ID);
+        return;
+    }
+    Student *queried_student = &student_table->students[index_of_student];
+
+    printf("CMS: The record with ID=%s is found in the data table\n", student_ID);
+    printf("%-10s %-20s %-25s %-8s %-12s\n", "ID", "Name", "Programme", "Mark", "Study Hours");
+    printf("%-10s %-20s %-25s %-8.2f %-12.2f\n", 
+       queried_student->ID, 
+       queried_student->name, 
+       queried_student->programme, 
+       queried_student->mark, 
+       queried_student->study_hours);
+
+}
+
+void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params){
+
+    // UPDATE ID=2301234 Name="Joe mama" Programme="Drop out" Mark=69.6 Study_hours=12.5
+    // Need to update the update parser to do stuff like the  above
+
+    if(!validate_update_params(update_params)){
+        return;
+    }
+
+    int student_being_updated_index = query_student_from_hashmap(update_params->ID, student_hash_table);
+
+    if (student_being_updated_index == -1){
+        
+        printf("CMS: Student with ID=%s not found.\n", update_params->ID);
+        return;
+    }
+
+    Student *student = &student_table->students[student_being_updated_index]; // To not confuse myself this basically means an pointer address of the student so that i can modify it directly without creating a copy
+    apply_student_updates(student,update_params);
+    
+    
+    printf("CMS:" COLOR_GREEN"Student %s updated successfully.\n"COLOR_RESET, student->ID);
+
+}
+
+void execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID){
+
+    
+    if (!validate_delete_input(student_table, student_hash_table, student_ID)){
+        return;
+    }
+
+    int student_index = query_student_from_hashmap(student_ID, student_hash_table);
+    if (student_index < 0) {
+        printf("CMS: The record with ID=%s does not exist\n",student_ID);
+        return;
+    }
+
+    printf("CMS: Are you sure you want to delete record with ID=%s? Type \"Y\" to Confirm or type \"N\" to cancel.\n", student_ID);
+    char response[10];
+    if (!get_user_confirmation(response)){
+        printf("CMS: "COLOR_YELLOW "Delete operation cancelled.\n" COLOR_RESET);
+        return;
+    }
+    delete_student_record(student_table, student_hash_table, student_ID, student_index);
+    printf("CMS: "COLOR_GREEN "Student %s deleted successfully.\n" COLOR_RESET, student_ID);
+
+};
+
+void execute_insert_command(StudentTable *student_table, HashTable *student_hash_table){
+
+    // Make a new Student struct variable and store the fields inside student.
+    // Pass the student to add_student_to_student_table
+    // Pass the respective parameters into each function
+    
+    //insert_student_into_hashentry()
+    //add_student_to_student_table
+}

@@ -44,24 +44,34 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context);
 void handle_save_command(const char *user_cmd, CLI_Context *cli_context);
 
 
-
+// Open cmd
 void execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata);
 
+// Show cmd variants
 void execute_show_student_summary(StudentTable *student_table);
 
 void execute_show_all_students(StudentTable *student_table);
 
+void execute_advanced_statistics(StudentTable *student_table);
+
+// Insert cmd
 void execute_insert_student();
 
+// Query cmd
 void execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID);
 
+// Update cmd
 void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params);
 
-void execute_delete_command(StudentTable *student_table, HashTable *student_hash_table);
+// Delete cmd
+void execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
 
+// Save cmd
 void execute_save_command(StudentTable *student_table);
 
-void execute_advanced_statistics(StudentTable *student_table);
+
+
+
 
 int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_params);
 

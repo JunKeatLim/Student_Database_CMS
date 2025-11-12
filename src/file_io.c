@@ -51,25 +51,15 @@ void file_io_read_CMS_metadata(DatabaseMetaData *db_metadata, FILE *db_file){
 }
 
 int file_io_read_CMS_data(Student *student, FILE *db_file){
-    //FILE *fp;
     
     char student_buffer[255];
-    //fp = fopen("P5_1-CMS.txt", "r");
+
 
     if(!fgets(student_buffer, sizeof(student_buffer), db_file)){
         return 1;
     }
 
-    // while (fgets(student_buffer, sizeof(student_buffer), db_file)){
 
-    //     line_number++;
-    //     int fields_read = sscanf(student_buffer, "%19[^\t]\t%49[^\t]\t%49[^\t]\t%f", student->ID, student->name, student->programme, &student->mark);
-
-    //     if (fields_read != 4){
-    //         perror("Warning: line %d malformed, skipping %s\n", line_number);
-    //     }
-        
-    // }
 
     if (sscanf(student_buffer, "%19[^\t]\t%49[^\t]\t%49[^\t]\t%f\t%f",
         student->ID, 
@@ -82,12 +72,12 @@ int file_io_read_CMS_data(Student *student, FILE *db_file){
     }
 
     // check if ID is sanitized
-    size_t len = strlen(student->ID);
-    for(size_t i = 0; i < len; i++){
-        printf("%c\n",student->ID[i]);
-    }
+    //size_t len = strlen(student->ID);
+    // for(size_t i = 0; i < len; i++){
+    //     printf("%c\n",student->ID[i]);
+    // }
 
-    printf("%s %s %s %f\n", student->ID, student->name, student->programme, student->mark);
+    printf("%s %s %s %f %f\n", student->ID, student->name, student->programme, student->mark, student->study_hours);
     printf("ID value: %s\nHash function value: %"PRIu32"\n",student->ID, hash_function_fnv1a(student->ID));
     return 0; // success
 }
@@ -96,27 +86,29 @@ void save_file (StudentTable *table)
 {
     FILE *fp = fopen(TXT_FILE_DATABASE, "w");
     if (!fp) {
-        printf("Error opening file!\n");
+        printf("CMS: " COLOR_RED "Error opening file!\n" COLOR_RESET);
         return;
     }
 
-    fprintf(fp, "Database Name: P5_1-CMS.txt\n");
-    fprintf(fp, "Authors: Erfan, Chee Long, Joel, Jia Rong, Jun Keat\n");
-    fprintf(fp, "\nTable Name: StudentRecords\n");
-    fprintf(fp, "%s\t%s\t%s\t%s\n", 
+    fprintf(fp, "Database Name: " TXT_FILE_DATABASE "\n");
+    fprintf(fp, "Authors: %s\n", AUTHORS);
+    fprintf(fp, "\nTable Name: "TABLE_NAME "\n");
+    fprintf(fp, "%s\t%s\t%s\t%s\t%s\n", 
         "ID",
         "Name",
         "Programme",
-        "Mark");
+        "Mark",
+        "Hours Spent Studying");
 
     for (int i = 0; i < table->row_count; ++i) {
-        fprintf(fp, "%s\t%s\t%s\t%.1f\n",
+        fprintf(fp, "%s\t%s\t%s\t%.1f\t%.1f\n",
             table->students[i].ID,
             table->students[i].name,
             table->students[i].programme,
-            table->students[i].mark);
+            table->students[i].mark,
+            table->students[i].study_hours);
     }
 
     fclose(fp);
-    printf("Database saved successfully.\n");
+    printf(COLOR_GREEN"Database saved successfully.\n"COLOR_RESET);
 }

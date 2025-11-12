@@ -5,6 +5,9 @@
 		"stdio.h": "c",
 		"stddef.h": "c",
 		"constants.h": "c",
-		"file_io.h": "c"
+		"file_io.h": "c",
+		"hash_table.h": "c",
+		"database.h": "c",
+		"commands.h": "c"
 	}
 }
