@@ -218,14 +218,14 @@ static StatusCode display_all_students(StudentTable *student_table)
 // helper function to compare 2 float values
 
 
-StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
-    StudentStatistics stats = {0};
+StatusCode calculate_advanced_statistics(StudentTable *student_table, StudentStatistics *stats){
+
     int n = student_table->row_count;
     if (n < 2 ){
-        stats.has_statistics = 0; // Not enough data as lesser than 2 students hence will return false and not calculate
-        return stats;
+        stats->has_statistics = 0; // Not enough data as lesser than 2 students hence will return false and not calculate
+        return ERROR_NOT_ENOUGH_DATA;
     }
-    stats.has_statistics = 1; // Data is valid hence statistics can be calculated
+    stats->has_statistics = 1; // Data is valid hence statistics can be calculated
 
     // initialize fields to zero 
     double sum = 0.0;
@@ -243,16 +243,15 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
         double diff = student_table->students[i].mark - mean;
         sum_diff_squared += diff * diff;
     }
-    stats.variance = sum_diff_squared / n;
-    stats.standard_deviation = sqrt(stats.variance);
+    stats->variance = sum_diff_squared / n;
+    stats->standard_deviation = sqrt(stats->variance);
 
     // calculate median
     float *marks_array = malloc(n * sizeof(float));
 
     if (marks_array == NULL){
-        perror("malloc failed for marks array in advanced statistics");
-        stats.has_statistics = 0; // same as above, unable to calculate
-        return stats;
+        stats->has_statistics = 0; // same as above, unable to calculate
+        return ERROR_MALLOC_FAILED;
     }
 
     for (int i = 0; i < n; i++){
@@ -261,10 +260,10 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
     qsort(marks_array, n, sizeof(float), compare_floats); // quicksort in ascending order so we can find median
 
     if (n % 2 == 0){
-        stats.median_mark = (marks_array[n / 2 - 1] + marks_array[n / 2]) / 2.0;
+        stats->median_mark = (marks_array[n / 2 - 1] + marks_array[n / 2]) / 2.0;
     }
     else{
-        stats.median_mark = marks_array[n / 2];
+        stats->median_mark = marks_array[n / 2];
     }
     
     // calculate mode using range method
@@ -286,9 +285,9 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
         }
     }
 
-    stats.mode_range_count = max_count;
-    stats.mode_range_start = mode_index * 10.0;
-    stats.mode_range_end = (mode_index == 9) ? 100.0 : (mode_index * 10 + 9); // last range ends at 100
+    stats->mode_range_count = max_count;
+    stats->mode_range_start = mode_index * 10.0;
+    stats->mode_range_end = (mode_index == 9) ? 100.0 : (mode_index * 10 + 9); // last range ends at 100
 
     // correlation coefficient calculation
     double sumX = 0.0; // sum of study hours
@@ -310,19 +309,19 @@ StudentStatistics calculate_advanced_statistics(StudentTable *student_table){
     double denominator1 = (n * sumX2 - sumX * sumX);
     double denominator2 = (n * sumY2 - sumY * sumY);
     if (denominator1 <= 0 || denominator2 <= 0){
-        stats.has_correlation = 0; // invalid correlation due to zero variance
-        stats.correlation_coefficient = 0.0;
+        stats->has_correlation = 0; // invalid correlation due to zero variance
+        stats->correlation_coefficient = 0.0;
     }
     else{
         double denominator = sqrt(denominator1 * denominator2);
-        stats.correlation_coefficient = numerator / denominator;
-        stats.has_correlation = 1; // valid correlation calculated
+        stats->correlation_coefficient = numerator / denominator;
+        stats->has_correlation = 1; // valid correlation calculated
     }
 
 
     free(marks_array);
 
-    return stats;
+    return STATUS_OK;
 }
 
 
@@ -473,11 +472,11 @@ StatusCode execute_show_student_summary(StudentTable *student_table){
 }
 
 StatusCode execute_advanced_statistics(StudentTable *student_table){
-    StudentStatistics stats = calculate_advanced_statistics(student_table);
+    StudentStatistics stats = {0};
+    StatusCode status = calculate_advanced_statistics(student_table, &stats);
     printf("Total number of students: %d\n", student_table->row_count);
-    if (stats.has_statistics == 0){
-        printf("CMS: "COLOR_RED "Not enough data (requires at least 2 students) to calculate advanced statistics." COLOR_RESET "\n");
-        return ERROR_UNKNOWN;
+    if (status != STATUS_OK){
+        return status;
     }
 
     printf("\nCMS: "COLOR_GREEN "ADVANCED STATISTICS" COLOR_RESET "\n");
@@ -504,7 +503,6 @@ StatusCode execute_advanced_statistics(StudentTable *student_table){
     else {
         printf("Correlation could not be calculated (data may be constant).\n");
     }
-
     return STATUS_OK;
 }
 
@@ -585,29 +583,25 @@ StatusCode execute_query_command(StudentTable *student_table, HashTable *hash_ta
     return STATUS_OK;
 }
 
-void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params){
+StatusCode execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params){
 
     // UPDATE ID=2301234 Name="Joe mama" Programme="Drop out" Mark=69.6 Study_hours=12.5
     // Need to update the update parser to do stuff like the  above
 
     if(!validate_update_params(update_params)){
-        return;
+        return ERROR_INVALID_FORMAT;
     }
 
     int student_being_updated_index = query_student_from_hashmap(update_params->ID, student_hash_table);
 
     if (student_being_updated_index == -1){
-        
-        printf("CMS: Student with ID=%s not found.\n", update_params->ID);
-        return;
+        return ERROR_STUDENT_NOT_FOUND;
     }
 
     Student *student = &student_table->students[student_being_updated_index]; // To not confuse myself this basically means an pointer address of the student so that i can modify it directly without creating a copy
     apply_student_updates(student,update_params);
     
-    
-    printf("CMS:" COLOR_GREEN"Student %s updated successfully.\n"COLOR_RESET, student->ID);
-
+    return STATUS_OK;
 }
 
 StatusCode execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID){
@@ -635,41 +629,25 @@ StatusCode execute_delete_command(StudentTable *student_table, HashTable *studen
     return STATUS_OK;
 };
 
-void execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID){
-
+StatusCode execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const Student *new_student){
     if (!validate_insert_input(student_table, student_hash_table)) {
-        return;
+        return ERROR_UNKNOWN; 
     }
 
-    Student new_student;
-    char buffer[20]; 
-
-    strcpy(new_student.ID, student_ID);
-
-    int student_index = query_student_from_hashmap(new_student.ID, student_hash_table);
-    if (student_index >= 0) {
-        printf("CMS: " COLOR_RED "Error: The record with ID %s already exists.\n" COLOR_RESET, new_student.ID);
-        return;
+    // 2. Check for duplicate using the ID from the struct
+    if (query_student_from_hashmap(new_student->ID, student_hash_table) >= 0) {
+        return ERROR_STUDENT_ALREADY_EXISTS;
     }
 
-    printf("Enter Name: ");
-    get_user_input(new_student.name, MAX_NAME_LENGTH);
-
-    printf("Enter Programme: ");
-    get_user_input(new_student.programme, MAX_PROGRAMME_LENGTH);
-
-    printf("Enter Mark: ");
-    get_user_input(buffer, 20);
-    new_student.mark = (float)atof(buffer); 
-
-    printf("Enter Study Hours: ");
-    get_user_input(buffer, 20);
-    new_student.study_hours = (float)atof(buffer);
-
+    // 3. Check for database full
     int new_index = student_table->row_count;
+    if (new_index >= student_table->capacity) {
+        return ERROR_DATABASE_FULL;
+    }
 
-    insert_student_into_hashentry(new_student.ID, new_index, student_hash_table);
-    add_student_to_student_table(student_table, new_student);
+    // 4. Add the student
+    insert_student_into_hashentry(new_student->ID, new_index, student_hash_table);
+    add_student_to_student_table(student_table, *new_student); 
 
-    printf("CMS: " COLOR_GREEN "Student %s inserted successfully.\n" COLOR_RESET, new_student.ID);
+    return STATUS_OK;
 }

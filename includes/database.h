@@ -27,7 +27,7 @@ typedef struct CLI_Context CLI_Context;
 int add_student_to_student_table(StudentTable *student_table, Student new_student);
 
 // advanced statistics functions
-StudentStatistics calculate_advanced_statistics(StudentTable *student_table);
+StatusCode calculate_advanced_statistics(StudentTable *student_table, StudentStatistics *stats);
 
 
 //StudentSummary show_database_summary(StudentTable *student_table);
@@ -56,11 +56,11 @@ StatusCode execute_show_all_sorted(StudentTable *student_table, const char *fiel
 
 StatusCode execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID);
 
-void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params);
+StatusCode execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params);
 
 StatusCode execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
 
-void execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
+StatusCode execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const Student *new_student);
 
 //void execute_sort_command();
 

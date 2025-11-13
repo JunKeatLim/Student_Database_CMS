@@ -67,6 +67,9 @@ void print_status_message(StatusCode status, const char *context){
         case ERROR_FILE_CANNOT_WRITE:
             printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Cannot write to file: %s\n", context);
             break;
+        case ERROR_NOT_ENOUGH_DATA:
+            printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Not enough data to perform operation: %s\n", context);
+            break;
         case ERROR_STUDENT_ALREADY_EXISTS:
             printf("\nCMS: "COLOR_RED "Error" COLOR_RESET " - Student already exists: %s\n", context);
             break;

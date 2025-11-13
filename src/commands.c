@@ -7,6 +7,13 @@
 #include "utils.h"
 #include "file_io.h"
 
+// flags for insert and update command parsers
+#define FOUND_ID    (1 << 0)
+#define FOUND_NAME  (1 << 1)
+#define FOUND_PROG  (1 << 2)
+#define FOUND_MARK  (1 << 3)
+#define FOUND_HOURS (1 << 4)
+#define ALL_FIELDS  (FOUND_ID | FOUND_NAME | FOUND_PROG | FOUND_MARK | FOUND_HOURS)
 
 
 
@@ -36,7 +43,6 @@ void command_parser(const char *cmd, CLI_Context *cli_context){
 }
 
 int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_params){
-
     char command[256];
     strncpy(command, raw_cmd, 255);
     command[255] = '\0';
@@ -136,11 +142,73 @@ StatusCode delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_con
     return STATUS_OK;
 }
 
-int insert_cmd_parser(const char *user_cmd, char *student_ID_buffer) {
-    if (sscanf(user_cmd, "INSERT ID=%19[^ \n]", student_ID_buffer) == 1) {
+// int insert_cmd_parser(const char *user_cmd, char *student_ID_buffer) {
+    // if (sscanf(user_cmd, "INSERT ID=%19[^ \n]", student_ID_buffer) == 1) {
+        // return 0;
+    // } else {
+        // return 1;
+    // }
+// }
+
+static int insert_command_parser(const char *raw_cmd, Student *new_student){
+    char command[256];
+    strncpy(command, raw_cmd, 255);
+    command[255] = '\0';
+    char *token = strtok(command, " ");
+    if (token == NULL || strcmp(token, "INSERT") != 0){
+        return 1; // Fail
+    }
+    int fields_found = 0;
+    char key[64];
+    char value[128];
+
+    while ((token = strtok(NULL, " ")) != NULL){
+        if(sscanf(token, "%63[^=]=%127s", key, value) != 2){
+            printf("CMS: Do not leave spaces between the equal sign.\n");
+            continue;
+        }
+        if (strcmp(key, "ID") == 0) {
+            strncpy(new_student->ID, value, MAX_ID_LENGTH - 1);
+            new_student->ID[MAX_ID_LENGTH - 1] = '\0';
+            fields_found |= FOUND_ID;
+
+        } else if (strcmp(key, "Name") == 0) {
+            strncpy(new_student->name, value, MAX_NAME_LENGTH - 1);
+            new_student->name[MAX_NAME_LENGTH - 1] = '\0';
+            fields_found |= FOUND_NAME;
+
+        } else if (strcmp(key, "Programme") == 0) {
+            strncpy(new_student->programme, value, MAX_PROGRAMME_LENGTH - 1);
+            new_student->programme[MAX_PROGRAMME_LENGTH - 1] = '\0';
+            fields_found |= FOUND_PROG;
+
+        } else if (strcmp(key, "Mark") == 0) {
+            char *end; 
+            double mark_val = strtod(value, &end);
+            if (end == value || *end != '\0') { // 1. end == value: Means no number was read (e.g., "abc")
+                                                // 2. *end != '\0': Means there was random words at the end (e.g., "123.45abc")
+                return 1;
+            }
+            new_student->mark = (float)mark_val;
+            fields_found |= FOUND_MARK;
+
+        } else if (strcmp(key, "Study_hours") == 0) {
+            char *end;
+            double hours_val = strtod(value, &end);
+            if (end == value || *end != '\0') {
+                return 1;
+            }
+            new_student->study_hours = (float)hours_val;
+            fields_found |= FOUND_HOURS;
+        }
+    }
+
+    printf("DEBUG: fields_found=%d, ALL_FIELDS=%d\n", fields_found, ALL_FIELDS);
+
+    if (fields_found == ALL_FIELDS){
         return 0;
     } else {
-        return 1;
+        return 1; 
     }
 }
 
@@ -148,6 +216,10 @@ int insert_cmd_parser(const char *user_cmd, char *student_ID_buffer) {
 
 // This will handle SORT commands as well.
 void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
+    if (cli_context->is_database_open == 0){
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        return;
+    }
     char copy[MAX_COMMAND_LENGTH];
     strncpy(copy, user_cmd, sizeof(copy) - 1);
     copy[sizeof(copy) - 1] = '\0';
@@ -234,6 +306,10 @@ void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
 
 void handle_delete_command(const char *user_cmd,CLI_Context *cli_context){
 
+    if (cli_context->is_database_open == 0){
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        return;
+    }
     StatusCode status = STATUS_OK;
 
     char student_ID[MAX_ID_LENGTH] = {0};
@@ -254,39 +330,57 @@ void handle_delete_command(const char *user_cmd,CLI_Context *cli_context){
 
 void handle_insert_command(const char *user_cmd,CLI_Context *cli_context){
 
-    // delete_command_parser()
-    // Put the insert function from database.c here.
-    // Reference handle update command.
-
-    char student_ID[MAX_ID_LENGTH] = {0};
-
-    if(!insert_cmd_parser(user_cmd, student_ID)) {
-        execute_insert_command(cli_context->student_table, cli_context->hash_table, student_ID);
-    
-    } else {
-        printf("Parser failed. Expected format: INSERT ID=<student_id>\n");
+    if (cli_context->is_database_open == 0){
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        return;
     }
 
-};
-
+    Student new_student = {0};
+    
+    if (insert_command_parser(user_cmd, &new_student) == 0){
+        StatusCode status = execute_insert_command(cli_context->student_table, cli_context->hash_table, &new_student);
+        if(status == STATUS_OK){
+            print_status_message(STATUS_OK, "INSERT command success. Student inserted.");
+        }
+        else{
+            print_status_message(status, new_student.ID);
+        }
+    }
+    else{
+        print_status_message(ERROR_INVALID_FORMAT, "INSERT command failed. Correct format: INSERT ID=... Name=... Programme=... Mark=... Study_hours=...\n");
+    }
+}
 
 void handle_update_command(const char *user_cmd,CLI_Context *cli_context){
 
+    if (cli_context->is_database_open == 0){
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        return;
+    }
     UpdateStudentParams update_params = {0};
     if(!update_command_parser(user_cmd, &update_params)){
         // Success
-
-        printf("Its working here: %s %f %s %s \n", update_params.ID, update_params.mark, update_params.name, update_params.programme);
+        StatusCode status = execute_update_student_command(cli_context->student_table, cli_context->hash_table, &update_params);
+        if(status == STATUS_OK){
+            print_status_message(STATUS_OK, "UPDATE command success. Student updated.");
+        }
+        else{
+            print_status_message(status, "UPDATE command failed.");
+        }
+    }
+    else{
+        print_status_message(ERROR_INVALID_FORMAT, "UPDATE command failed. Correct format: UPDATE ID=<student_ID> [Name=<name>] [Programme=<programme>] [Mark=<mark>] [Study_hours=<study_hours>]\n");
     }
 
-    execute_update_student_command(cli_context->student_table, cli_context->hash_table, &update_params);
-
-
-};
+}
 
 
 void handle_query_command(const char *user_cmd, CLI_Context *cli_context){
 
+    if (cli_context->is_database_open == 0){
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        return;
+    }
     StatusCode status = STATUS_OK;
     char student_ID[MAX_ID_LENGTH] = {0};
 

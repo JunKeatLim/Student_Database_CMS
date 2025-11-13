@@ -10,6 +10,7 @@ typedef enum {
     ERROR_FILE_READ_ERROR,       // Corrupt file
     ERROR_FILE_WRITE_ERROR,      // For SAVE
     ERROR_FILE_CANNOT_WRITE,    // Disk full, etc.
+    ERROR_NOT_ENOUGH_DATA,      // Not enough data to perform operation
     
     // Logic Errors
     ERROR_STUDENT_ALREADY_EXISTS, // For INSERT

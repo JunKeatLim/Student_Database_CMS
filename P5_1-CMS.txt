@@ -15,4 +15,3 @@ ID	Name	Programme	Mark	Hours Spent Studying
 2208765	Sophia Garcia	Software Engineering	80.6	17.0
 2315678	Daniel Wang	Computer Science	68.9	8.0
 2315679	Zane Oreo	Applied Computing	89.3	26.0
-2315680	Chee Long	Applied Computing	100.0	30.0
