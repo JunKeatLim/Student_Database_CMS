@@ -146,7 +146,7 @@ int insert_cmd_parser(const char *user_cmd, char *student_ID_buffer) {
 
 
 
-
+// This will handle SORT commands as well.
 void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
     char copy[MAX_COMMAND_LENGTH];
     strncpy(copy, user_cmd, sizeof(copy) - 1);
@@ -177,7 +177,29 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
     StatusCode status = STATUS_OK;
 
     if (strcmp(token, "ALL") == 0){
-        status = execute_show_all_students(cli_context->student_table);
+
+        // Write parsing for the sort command here.
+        char *next = strtok(NULL, " ");
+        if (next && strcmp(next, "SORT") == 0){
+            char *by = strtok(NULL, " ");
+            if (!by || strcmp(by, "BY") != 0){
+                print_status_message(ERROR_INVALID_COMMAND, "Expected 'SHOW ALL SORT BY <FIELD> [ASC|DESC]'\n");
+                return;
+            }
+
+            char *field = strtok(NULL, " ");
+            char *order = strtok(NULL, " ");
+            if (!order){
+                order = "ASC";
+            }
+
+            // Function to do sorting here;
+
+        }
+        else{
+            status = execute_show_all_students(cli_context->student_table);
+        }
+
     }
     else if (strcmp(token, "SUMMARY") == 0){
         status = execute_show_student_summary(cli_context->student_table);

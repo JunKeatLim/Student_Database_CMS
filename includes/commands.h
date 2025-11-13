@@ -30,6 +30,8 @@ extern CommandEntry commands[];
 
 void command_parser(const char *user_cmd, CLI_Context *cli_context);
 
+// Function prototypes for handling each command.
+// Each handler will then call multiple helper functions to get the job done.
 void handle_show_command(const char *user_cmd, CLI_Context *cli_context);
 
 void handle_open_command(const char *user_cmd, CLI_Context *cli_context);

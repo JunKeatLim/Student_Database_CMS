@@ -51,6 +51,9 @@ StatusCode execute_advanced_statistics(StudentTable *student_table);
 
 StatusCode execute_show_all_students(StudentTable *student_table);
 
+StatusCode execute_show_all_sorted(StudentTable *student_table, const char *field, const char *order);
+
+
 StatusCode execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID);
 
 void execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params);

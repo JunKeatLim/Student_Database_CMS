@@ -1,4 +1,4 @@
 Name	Email		Password	Status
-John	john1@staff.com	password123	Staff
+noob	isuckatmath	dropout	Staff
 Bob	bob@student.com	123password	Student
 jr	jr	123	Staff

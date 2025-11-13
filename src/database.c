@@ -441,6 +441,10 @@ static bool get_user_confirmation(char *response){
 
 
 // All DB Function wrappers are below
+StatusCode execute_show_all_sorted(StudentTable *student_table, const char *field, const char *order){
+    return STATUS_OK;
+}
+
 StatusCode execute_show_student_summary(StudentTable *student_table){
 
     if(is_student_table_null(student_table)){
