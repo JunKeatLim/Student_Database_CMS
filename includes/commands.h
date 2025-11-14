@@ -18,8 +18,8 @@ typedef void (*CommandFunc)(const char *user_cmd, CLI_Context *cli_context);
 
 typedef struct CommandEntry {
     const char *name;   // The command keyword
+    const char *permissionLevel; // Permission level, student or staff
     CommandFunc func;   // Pointer to the handler of the function in the command table
-
 } CommandEntry;
 
  // Function pointer!
@@ -28,7 +28,7 @@ typedef struct CommandEntry {
 extern CommandEntry commands[];
 
 
-void command_parser(const char *user_cmd, CLI_Context *cli_context);
+void command_parser(const char *user_cmd, const char *permission, CLI_Context *cli_context);
 
 // Function prototypes for handling each command.
 // Each handler will then call multiple helper functions to get the job done.

@@ -48,7 +48,8 @@ int add_login_to_login_table(LoginTable *login_table, Login new_login){
 
 }
 
-int check_login(LoginTable *login_table, char *inputEmail, char *inputPassword)
+//Function for login
+char *check_login(LoginTable *login_table, char *inputEmail, char *inputPassword)
 {
     _Bool emailFound = 0;
     int index;
@@ -65,34 +66,37 @@ int check_login(LoginTable *login_table, char *inputEmail, char *inputPassword)
     {
         if(strcmp(login_table->login[index].password, inputPassword) == 0)
         {
-            printf("Welcome %s!\n", login_table->login[index].name);
-            if (strncmp(login_table->login[index].status, "Staff", 5) == 0)
+            printf("\nWelcome %s!\n", login_table->login[index].name);
+            if (strncmp(login_table->login[index].userType, "Staff", 5) == 0)
             {
-                printf("As a staff, you will be able to use the following commands\n");
-                printf("1) SHOW ALL\n");
-                printf("2) INSERT\n");
-                printf("3) QUERY\n");
+                printf("As staff, you will have access to the following commands\n");
+                printf("1) SHOW\n");
+                printf("2) OPEN\n");
+                printf("3) SAVE\n");
                 printf("4) UPDATE\n");
-                printf("5) DELETE\n");
-                printf("6) SAVE\n");
-                return 1;
+                printf("5) INSERT\n");
+                printf("6) DELETE\n");
+                printf("7) QUERY\n");
+                return login_table->login[index].userType;
             }
             else
             {
                 printf("As a student, you will only be able to use the following commands\n");
-                printf("1) QUERY\n");
-                return 2;
+                printf("1) SHOW\n");
+                printf("2) OPEN\n");
+                printf("3) QUERY\n");
+                return login_table->login[index].userType;
             }
         }
         else
         {
             printf("You have entered the wrong email or password. Please try again.\n");
-            return 0;
+            return NULL;
         }
     }
     else
     {
         printf("This email is not registered. Please try again.\n");
-        return 0;
+        return NULL;
     }
 }
