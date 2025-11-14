@@ -7,6 +7,7 @@
 #include "utils.h"
 #include "file_io.h"
 #include "cli_tokenizer.h"
+#include <ctype.h>
 
 // flags for insert and update command parsers
 #define FOUND_ID    (1 << 0)
@@ -59,25 +60,71 @@ int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_param
     strncpy(command, raw_cmd, 255);
     command[255] = '\0';
 
-    char *token = strtok(command, " ");
-
-    if (token == NULL || strcmp(token, "UPDATE") != 0){
+    char *pos = command;
+    
+    // Skip "UPDATE" keyword
+    if (strncmp(pos, "UPDATE", 6) != 0){
         return 1; // Fail
     }
+    pos += 6;
 
     char key[64];
     char value[128];
 
-    while ((token = strtok(NULL, " ")) != NULL){
-        //printf("%s token\n",token);
+    while (*pos != '\0'){
+        // Skip whitespace
+        while (*pos && isspace((unsigned char)*pos)) pos++;
+        if (*pos == '\0') break;
 
-        sscanf(token, "%63[^=]=%127s", key, value); // Error validate this + check the size of char and vALUE . basically change the char and value
-        
+        // Extract key
+        char *eq_pos = strchr(pos, '=');
+        if (!eq_pos) break;
 
+        int key_len = eq_pos - pos;
+        if (key_len >= 64) key_len = 63;
+        strncpy(key, pos, key_len);
+        key[key_len] = '\0';
+
+        pos = eq_pos + 1;
+
+        char *value_end = pos;
+        while (*value_end != '\0') {
+            if (isspace((unsigned char)*value_end)) {
+                char *temp = value_end + 1;
+                while (*temp && isspace((unsigned char)*temp)) temp++;
+                
+                char *eq_check = strchr(temp, '=');
+                if (eq_check) {
+                    char *space_check = temp;
+                    while (space_check < eq_check && !isspace((unsigned char)*space_check)) {
+                        space_check++;
+                    }
+                    if (space_check == eq_check) {
+                        break;
+                    }
+                }
+            }
+            value_end++;
+        }
+
+        // Trim trailing spaces from value
+        while (value_end > pos && isspace((unsigned char)*(value_end - 1))) {
+            value_end--;
+        }
+
+        int value_len = value_end - pos;
+        if (value_len >= 128) value_len = 127;
+        if (value_len > 0) {
+            strncpy(value, pos, value_len);
+            value[value_len] = '\0';
+        } else {
+            value[0] = '\0';
+        }
+
+        // Process the key-value pair
         if (strcmp(key, "ID") == 0){
             strncpy(update_params->ID, value, MAX_ID_LENGTH-1);
             update_params->ID[MAX_ID_LENGTH-1] = '\0';
-            
         }
         else if (strcmp(key, "Name") == 0){
             strncpy(update_params->name, value, MAX_NAME_LENGTH-1);
@@ -96,12 +143,12 @@ int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_param
         else if (strcmp(key, "Study_hours") == 0) {
             update_params->study_hours = atof(value);
             update_params->update_study_hours_flag = 1;
-            
         }
 
+        pos = value_end;
     }
-    return 0; // Update sucess proceed with update database func
-
+    
+    return 0; // Update success
 }
 
 StatusCode delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_context, char *student_ID){
