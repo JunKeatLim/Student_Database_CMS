@@ -6,6 +6,7 @@
 #include "commands.h"
 #include "utils.h"
 #include "file_io.h"
+#include "cli_tokenizer.h"
 
 // flags for insert and update command parsers
 #define FOUND_ID    (1 << 0)
@@ -18,6 +19,8 @@
 
 
 // Command parsers
+// This command parser is the first filter and will filter the first word.
+// Filter by first word to ensure that it can be mapped to function table.
 void command_parser(const char *cmd, CLI_Context *cli_context){
 
     if (!cmd || strlen(cmd) == 0) return;
@@ -224,69 +227,85 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
     strncpy(copy, user_cmd, sizeof(copy) - 1);
     copy[sizeof(copy) - 1] = '\0';
     
-    char *token = strtok(copy, " ");
-    token = strtok(NULL, " ");
 
-    if (!token){
-        //printf("CMS: "COLOR_YELLOW "SHOW command requires a subcommand: ALL, SUMMARY, or STATISTICS" COLOR_RESET "\n");
-        print_status_message(ERROR_INVALID_COMMAND, "SHOW command requires a subcommand: ALL, SUMMARY, or STATISTICS\n");
-        return;
-    }
-
-    bool valid_subcommand = strcmp(token, "ALL") == 0 || strcmp(token, "SUMMARY") == 0 || strcmp(token, "STATISTICS") == 0;
-    if (!valid_subcommand){
-        //printf("CMS: "COLOR_YELLOW "Unknown Subcommand: %s" COLOR_RESET "\n", token);
-        print_status_message(ERROR_INVALID_COMMAND, "Unknown SHOW subcommand. Use ALL, SUMMARY, or STATISTICS\n");
-        return; 
-    }
-
-    if(!cli_context->is_database_open){
+    char *cli_tokens[NUMBER_OF_TOKENS];
+    int num_tokens = tokenize_cli_command(copy, cli_tokens, NUMBER_OF_TOKENS);
     
-        print_status_message(ERROR_DATABASE_NOT_OPEN, "SHOW command failed: Database not opened. Use OPEN command first\n");
+
+    if (num_tokens < 2){
+        print_status_message(ERROR_INVALID_COMMAND, "SHOW command requires a subcommand: ALL, SUMMARY, or STATISTICS\n");
         return;
     }
 
     StatusCode status = STATUS_OK;
 
-    if (strcmp(token, "ALL") == 0){
+    if (strcmp(cli_tokens[1], "ALL") == 0){
+        // SHOW ALL
+        char *field = NULL;
+        char *order = "ASC"; // default SORT
 
-        // Write parsing for the sort command here.
-        char *next = strtok(NULL, " ");
-        if (next && strcmp(next, "SORT") == 0){
-            char *by = strtok(NULL, " ");
-            if (!by || strcmp(by, "BY") != 0){
-                print_status_message(ERROR_INVALID_COMMAND, "Expected 'SHOW ALL SORT BY <FIELD> [ASC|DESC]'\n");
+        if (num_tokens > 2){
+            if (num_tokens < 5){
+                print_status_message(ERROR_INVALID_FORMAT,"Expected: SHOW ALL SORT BY <FIELD> [ASC|DESC]\n");
+                printf("going wrong here!");
                 return;
             }
 
-            char *field = strtok(NULL, " ");
-            char *order = strtok(NULL, " ");
-            if (!order){
-                order = "ASC";
+            if (strcmp(cli_tokens[2],"SORT") != 0 || strcmp(cli_tokens[3], "BY") != 0){
+                print_status_message(ERROR_INVALID_COMMAND, "Expected: SHOW ALL SORT BY <FIELD> [ASC|DESC]\n");
+                printf("going wrong here!222");
+                return;
             }
 
-            // Function to do sorting here;
+            field = cli_tokens[4];
+            if (num_tokens >= 6){
+                order = cli_tokens[5];
+            }
 
+            if (strcmp(order, "ASC") != 0 && strcmp(order, "DESC") != 0){
+                print_status_message(ERROR_INVALID_COMMAND, "Sort order must be ASC or DESC.\n");
+                return;
+            }
+        }
+
+        if (field){
+                printf("Show all sorted executed!\n");
         }
         else{
-            status = execute_show_all_students(cli_context->student_table);
+                status = execute_show_all_students(cli_context->student_table);
         }
-
+        
     }
-    else if (strcmp(token, "SUMMARY") == 0){
+
+    else if (strcmp(cli_tokens[1], "SUMMARY") == 0){
+        if (num_tokens != 2){
+            print_status_message(ERROR_INVALID_COMMAND, "Unexpected extra input.\n");
+            return;
+        }
+        printf("Executing summary");
+
         status = execute_show_student_summary(cli_context->student_table);
     }
-    else if (strcmp(token, "STATISTICS") == 0){
+
+    else if (strcmp(cli_tokens[1], "STATISTICS") == 0){
+        if (num_tokens != 2) {
+            print_status_message(ERROR_INVALID_COMMAND, "Unexpected extra input.\n");
+            return;
+        }
+        printf("Executing stats");
+
         status = execute_advanced_statistics(cli_context->student_table);
     }
 
+    else{
+        print_status_message(ERROR_INVALID_COMMAND, "Unknown SHOW option.\n");
+        return;
+    }
 
     if (status != STATUS_OK){
         print_status_message(status, "SHOW COMMAND FAILED\n");
     }
-    else{
-        print_status_message(status, "SHOW command executed successfully");
-    }
+
 };
 
 
@@ -315,7 +334,8 @@ void handle_delete_command(const char *user_cmd,CLI_Context *cli_context){
     char student_ID[MAX_ID_LENGTH] = {0};
     status = delete_and_query_cmd_parser(user_cmd, cli_context, student_ID);
     if(status == STATUS_OK){
-
+        printf("Testing testing this is supposed to only happen if it works\n");
+        // DELETE ID=12 works but the error msg that displays is somewhat wrong/correct lol.
         status = execute_delete_command(cli_context->student_table, cli_context->hash_table, student_ID);
         print_status_message(status, "DELETE command success\n");
         // Bug CMS: Error - Student not found: DELETE command success

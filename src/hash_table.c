@@ -136,7 +136,7 @@ void resize_hashtable(HashTable *hash_table){
 }
 
 
-int insert_student_into_hashentry(char *student_ID, int student_index, HashTable *student_hash_table){
+int insert_student_into_hashentry(const char *student_ID, int student_index, HashTable *student_hash_table){
 
 
     uint32_t raw_hash = hash_function_fnv1a(student_ID);

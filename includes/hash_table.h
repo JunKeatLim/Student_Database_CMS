@@ -28,7 +28,7 @@ void free_hash_table(HashTable *hash_table);
 
 uint32_t hash_function_fnv1a(const char *student_id);
 
-int insert_student_into_hashentry(char *student_ID, int student_index, HashTable *student_hash_table);
+int insert_student_into_hashentry(const char *student_ID, int student_index, HashTable *student_hash_table);
 
 int delete_student_from_hashtable(const char *student_ID, HashTable *student_hash_table);
 

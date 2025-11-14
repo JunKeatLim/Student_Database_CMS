@@ -35,7 +35,7 @@
 
 // CLI CONSTANTS
 #define MAX_COMMAND_LENGTH 256
-
+#define NUMBER_OF_TOKENS 64
 
 
 
