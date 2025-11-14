@@ -7,7 +7,7 @@ typedef struct Login{
     char name[MAX_NAME_LENGTH];
     char email[MAX_EMAIL_LENGTH];
     char password[MAX_PASSWORD_LENGTH];
-    char status[MAX_STATUS_LENGTH];
+    char userType[MAX_STATUS_LENGTH];
 } Login;
 
 typedef struct LoginTable{
@@ -18,6 +18,6 @@ typedef struct LoginTable{
 
 int init_login_table(LoginTable *login_table);
 int add_login_to_login_table(LoginTable *login_table, Login new_login);
-int check_login(LoginTable *login_table, char *inputEmail, char *inputPassword);
+char *check_login(LoginTable *login_table, char *inputEmail, char *inputPassword);
 
 #endif

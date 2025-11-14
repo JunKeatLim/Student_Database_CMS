@@ -19,9 +19,7 @@
 
 
 // Command parsers
-// This command parser is the first filter and will filter the first word.
-// Filter by first word to ensure that it can be mapped to function table.
-void command_parser(const char *cmd, CLI_Context *cli_context){
+void command_parser(const char *cmd, const char *userType, CLI_Context *cli_context){
 
     if (!cmd || strlen(cmd) == 0) return;
 
@@ -36,7 +34,18 @@ void command_parser(const char *cmd, CLI_Context *cli_context){
     for (int i = 0; commands[i].name != NULL; i++){
         
         if (strcmp(token, commands[i].name) == 0){
-            commands[i].func(cmd, cli_context);
+            if (strncmp(userType, "Staff", 5) == 0)
+            {
+                commands[i].func(cmd, cli_context);
+            }
+            else if (strncmp(userType, "Student", 7) == 0 && strncmp(commands[i].permissionLevel, "Student", 7) == 0)
+            {
+                commands[i].func(cmd, cli_context);
+            }
+            else
+            {
+                printf("Warning! You do not have access to this command.\n");
+            }
             return;
         }
 
@@ -436,13 +445,13 @@ void handle_save_command(const char *user_cmd,CLI_Context *cli_context){
 
 CommandEntry commands[] = {
 
-    {.name="SHOW", .func=handle_show_command},
-    {.name="OPEN", .func=handle_open_command},
-    {.name="SAVE", .func=handle_save_command},
-    {.name="UPDATE", .func=handle_update_command},
-    {.name="INSERT", .func=handle_insert_command},
-    {.name="DELETE", .func=handle_delete_command},
-    {.name="QUERY", .func=handle_query_command},
+    {.name="SHOW", .permissionLevel="Student", .func=handle_show_command},
+    {.name="OPEN", .permissionLevel="Student",.func=handle_open_command},
+    {.name="SAVE", .permissionLevel="Staff",.func=handle_save_command},
+    {.name="UPDATE",.permissionLevel="Staff", .func=handle_update_command},
+    {.name="INSERT",.permissionLevel="Staff", .func=handle_insert_command},
+    {.name="DELETE", .permissionLevel="Staff",.func=handle_delete_command},
+    {.name="QUERY", .permissionLevel="Student", .func=handle_query_command},
     {.name=NULL,.func=NULL}
     
 };
@@ -471,7 +480,6 @@ void open_login_database(LoginTable *login_table)
         {
             printf("CMS: Failed to add login - error.\n");
         }
-        int login_index = login_table->row_count -1;
     }
     fclose(login_file_ptr );
     printf("CMS: "COLOR_GREEN"The database file is successfully opened."COLOR_RESET);
