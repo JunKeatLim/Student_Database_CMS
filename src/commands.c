@@ -326,6 +326,7 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
 
         if (field){
                 printf("Show all sorted executed!\n");
+                status = execute_show_all_sorted(cli_context->student_table,cli_context->sort_cache ,field, order);
         }
         else{
                 status = execute_show_all_students(cli_context->student_table);

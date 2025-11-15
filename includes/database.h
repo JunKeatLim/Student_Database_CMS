@@ -6,6 +6,7 @@
 #include "hash_table.h"
 #include "errors.h"
 
+
 typedef struct DatabaseMetaData {
     char name_of_database[20]; // data should be P5_1-CMS.txt // For the CLI name
     char name_of_team[20]; // data should be P5_1 // The User name.
@@ -20,7 +21,7 @@ typedef struct DatabaseMetaData {
 
 
 typedef struct CLI_Context CLI_Context;
-
+typedef struct StudentSortCache StudentSortCache;
 
 
 // Add
@@ -51,7 +52,7 @@ StatusCode execute_advanced_statistics(StudentTable *student_table);
 
 StatusCode execute_show_all_students(StudentTable *student_table);
 
-StatusCode execute_show_all_sorted(StudentTable *student_table, const char *field, const char *order);
+StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache *student_sort_cache , const char *field, const char *order);
 
 
 StatusCode execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID);

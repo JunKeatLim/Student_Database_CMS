@@ -5,14 +5,28 @@
 #include "database.h"
 #include "errors.h"
 
+// Move these 2 structs somewhere else 
+typedef struct StudentSortCache {
 
+    char last_field[32];
+    char last_order[5];
+    Student **sorted_students;
+    int num_students;
+    int is_valid;
+
+} StudentSortCache;
 
 typedef struct CLI_Context {
     StudentTable *student_table;
     HashTable *hash_table;
     DatabaseMetaData *db_metadata;
+
+    StudentSortCache *sort_cache;
+
     int is_database_open;
 } CLI_Context;
+
+
 
 typedef void (*CommandFunc)(const char *user_cmd, CLI_Context *cli_context);
 
