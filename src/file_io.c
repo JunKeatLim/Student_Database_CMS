@@ -182,11 +182,11 @@ int file_io_read_login_data(Login *login, FILE *login_file){
         login->name, 
         login->email, 
         login->password, 
-        login->status) != 4){
+        login->userType) != 4){
         printf("Error hehe\n");
         return 1;
     }
 
-    printf("%s %s %s %s\n", login->name, login->email, login->password, login->status);
+    printf("%s %s %s %s\n", login->name, login->email, login->password, login->userType);
     return 0; // success
 }
