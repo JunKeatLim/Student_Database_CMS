@@ -16,9 +16,6 @@ typedef struct DatabaseMetaData {
 
 
 
-// ALL FUNCTIONS THAT INTERACT WITH THE DATABSE GOES HERE
-
-
 
 typedef struct CLI_Context CLI_Context;
 typedef struct StudentSortCache StudentSortCache;
@@ -27,17 +24,8 @@ typedef struct StudentSortCache StudentSortCache;
 // Add
 int add_student_to_student_table(StudentTable *student_table, Student new_student);
 
-// advanced statistics functions
-StatusCode calculate_advanced_statistics(StudentTable *student_table, StudentStatistics *stats);
-
-
-//StudentSummary show_database_summary(StudentTable *student_table);
-
 
 void update_student_record(Student *updateStudent, HashTable *student_hashtable);
-
-
-
 
 
 // All command function wrappers goes here
@@ -45,24 +33,5 @@ void update_student_record(Student *updateStudent, HashTable *student_hashtable)
 StatusCode execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata);
 
 StatusCode execute_save_command(StudentTable *student_table);
-
-StatusCode execute_show_student_summary(StudentTable *student_table);
-
-StatusCode execute_advanced_statistics(StudentTable *student_table);
-
-StatusCode execute_show_all_students(StudentTable *student_table);
-
-StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache *student_sort_cache , const char *field, const char *order);
-
-
-StatusCode execute_query_command(StudentTable *student_table, HashTable *hash_table, const char *student_ID);
-
-StatusCode execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params);
-
-StatusCode execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID);
-
-StatusCode execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const Student *new_student);
-
-//void execute_sort_command();
 
 #endif

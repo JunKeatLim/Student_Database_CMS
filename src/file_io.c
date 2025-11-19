@@ -5,7 +5,7 @@
 #include "database.h"
 #include <inttypes.h>
 #include "errors.h"
-    
+#include "login.h"
 // contains the logic for file input and output
 
 
@@ -143,7 +143,7 @@ StatusCode save_file (StudentTable *table)
     return STATUS_OK;
 }
 
-#include "login.h"
+
 
 FILE* open_login_file(){
     // FYI , make this dynamic in the future

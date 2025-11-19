@@ -2,11 +2,15 @@
 CC = gcc  # Compiler
 CFLAGS = -Wall -Wextra -g -I includes # Compiler flags
 
-# Automatically include all .c files
-SRCS = $(wildcard src/*.c) # List of source files
-OBJS = $(patsubst src/%.c, build/%.o, $(SRCS)) # List of Object files
-
+# Proj structure
+SRC_DIR = src
+BUILD_DIR = build
 TARGET = myapp # name of the final executable
+
+# Automatically include all .c files recrusively in src folder
+SRCS = $(shell find $(SRC_DIR) -name '*.c')
+# Map source files to object files in build folder, preserving folder structure
+OBJS = $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRCS)) 
 
 # Default target
 all: $(TARGET)
@@ -15,17 +19,16 @@ all: $(TARGET)
 $(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) -o $(TARGET)
 
-# Ensure build directory exists
-build:
-	mkdir -p build
+
 
 # Compile .c files into .o files
-build/%.o: src/%.c | build
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Clean compiled files
 clean:
-	rm -rf build $(TARGET)
+	rm -rf $(BUILD_DIR) $(TARGET)
 
 .PHONY: all clean
 

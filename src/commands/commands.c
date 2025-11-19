@@ -2,12 +2,19 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "database.h"
 #include "commands.h"
 #include "utils.h"
-#include "file_io.h"
 #include "cli_tokenizer.h"
 #include <ctype.h>
+#include "commands/show/show_all_command.h"
+#include "commands/show/show_sort_command.h"
+#include "commands/show/show_statistics_command.h"
+#include "commands/show/show_summary_command.h"
+#include "commands/insert_command.h"
+#include "commands/update_command.h"
+#include "commands/delete_command.h"
+#include "commands/query_command.h"
+#include "file_io.h"
 
 // flags for insert and update command parsers
 #define FOUND_ID    (1 << 0)
@@ -17,6 +24,8 @@
 #define FOUND_HOURS (1 << 4)
 #define ALL_FIELDS  (FOUND_ID | FOUND_NAME | FOUND_PROG | FOUND_MARK | FOUND_HOURS)
 
+// TODO
+// COMPARE CLI_TOKENIZER FUNCTION WITH THE DIFFERENT COMMAND PARSERS CAUSE ITS FUKCING MESSY RN XD
 
 
 // Command parsers

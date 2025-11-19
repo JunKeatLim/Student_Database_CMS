@@ -10,6 +10,10 @@
 		"database.h": "c",
 		"commands.h": "c",
 		"errors.h": "c",
-		"stdbool.h": "c"
+		"stdbool.h": "c",
+		"show_sort_command.h": "c",
+		"show_summary_command.h": "c",
+		"show_statistics_command.h": "c",
+		"student_table.h": "c"
 	}
 }
