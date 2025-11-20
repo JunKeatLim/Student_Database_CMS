@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "database.h"
+#include "database_context.h"
+#include "commands/undo_command.h" // Seriously go and put the undo struct somewhere else.
 #include "file_io.h"
 #include "utils.h"
 #include "commands.h"
@@ -50,8 +52,15 @@ int main(){
     HashTable student_hash_table;
     StudentSortCache student_sort_cache;
     LoginTable login_table;
-    CLI_Context cli_context = { .student_table=&student_table, .hash_table=&student_hash_table, .sort_cache=&student_sort_cache, .db_metadata=&db_metadata, .is_database_open=0 };
-    //cli_context.is_database_open = 0;
+    CLI_Context cli_context = { 
+        .student_table = &student_table
+        ,.hash_table = &student_hash_table,
+        .sort_cache = &student_sort_cache,
+        .db_metadata = &db_metadata,
+        .is_database_open=0 };
+    
+    cli_context.undo_stack.top = -1;
+
     _Bool endProgram = 0;
 
     print_declaration_of_non_plagiarism();

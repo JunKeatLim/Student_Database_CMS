@@ -8,7 +8,8 @@
 #include "hash_table.h"
 #include "utils.h"
 #include "constants.h"
-
+#include "database_context.h"
+#include "commands/undo_command.h"
 
 // Put this somewhere else plz // COmplete this tomorrow first thing // This is a delete helper function
 static bool get_user_confirmation(char *response){
@@ -63,14 +64,15 @@ static StatusCode delete_student_record(StudentTable *student_table, HashTable *
 
 
 
-StatusCode execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID, StudentSortCache *sorted_student_cache){
+StatusCode execute_delete_command(CLI_Context *cli_context ,const char *student_ID){
 
     
-    if (is_hash_table_null(student_hash_table) || is_student_table_null(student_table) || !student_ID || strlen(student_ID) == 0 ){
+    if (is_hash_table_null(cli_context->hash_table) || is_student_table_null(cli_context->student_table) || !student_ID || strlen(student_ID) == 0 ){
         return ERROR_NULL_POINTER;
     }
 
-    int student_index = query_student_from_hashmap(student_ID, student_hash_table);
+
+    int student_index = query_student_from_hashmap(student_ID, cli_context->hash_table);
     if (student_index < 0) {
         printf("CMS: The record with ID=%s does not exist\n",student_ID);
         return ERROR_STUDENT_NOT_FOUND;
@@ -83,9 +85,21 @@ StatusCode execute_delete_command(StudentTable *student_table, HashTable *studen
         return STATUS_OK; // Success because user cancelled the delete operation.
     }
 
-    delete_student_record(student_table, student_hash_table, student_ID, student_index);
-    sorted_student_cache->is_valid = 0; 
-    sorted_student_cache->num_students--;
+    Student deleted_student = cli_context->student_table->students[student_index];
+
+    delete_student_record(cli_context->student_table, cli_context->hash_table, student_ID, student_index);
+    cli_context->sort_cache->is_valid = 0; 
+    cli_context->sort_cache->num_students--;
+
+    // Push Undo
+    UndoEntry entry;
+    entry.command_type = CMD_DELETE;
+    entry.old_value = deleted_student;
+    memset(&entry.new_value, 0, sizeof(Student));
+    push_undo(&cli_context->undo_stack, &entry);
+    printf("Undo stack top after delete: %d\n", cli_context->undo_stack.top);
+
+
     printf("CMS: "COLOR_GREEN "Student %s deleted successfully.\n" COLOR_RESET, student_ID);
     return STATUS_OK;
 };

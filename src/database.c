@@ -6,7 +6,6 @@
 #include <ctype.h>
 #include "database.h"
 #include "file_io.h"
-#include "commands.h"
 #include "utils.h"
 #include "constants.h"
 

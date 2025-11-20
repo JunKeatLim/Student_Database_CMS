@@ -8,7 +8,7 @@
 
 
 
-StatusCode execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID, StudentSortCache *sorted_student_cache);
+StatusCode execute_delete_command(CLI_Context *cli_context, const char *student_ID);
 
 
 

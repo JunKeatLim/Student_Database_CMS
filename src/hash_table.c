@@ -224,8 +224,9 @@ int query_student_from_hashmap(const char *student_ID, HashTable *student_hash_t
 
     uint32_t raw_hash = hash_function_fnv1a(student_ID);
     int bucket_index = raw_hash % student_hash_table->size;
+    
     HashEntry *entry = student_hash_table->hash_entries_buckets[bucket_index];
-    printf("\n\nBucket INDEX: %d\n", bucket_index);
+    
 
     while (entry){
         if (strcmp(entry->ID, student_ID) == 0){

@@ -1,5 +1,5 @@
-#ifndef DATABASE_COMMAND_H
-#define DATABASE_COMMAND_H
+#ifndef UPDATE_COMMAND_H
+#define UPDATE_COMMAND_H
 #include <stdint.h>
 #include "constants.h"
 #include "student_table.h"

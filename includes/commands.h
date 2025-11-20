@@ -5,17 +5,10 @@
 #include "database.h"
 #include "errors.h"
 
+//#include "commands/undo_command.h"
 // Move these 2 structs somewhere else 
 
-typedef struct CLI_Context {
-    StudentTable *student_table;
-    HashTable *hash_table;
-    DatabaseMetaData *db_metadata;
 
-    StudentSortCache *sort_cache;
-
-    int is_database_open;
-} CLI_Context;
 
 
 
@@ -51,11 +44,12 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context);
 
 void handle_save_command(const char *user_cmd, CLI_Context *cli_context);
 
+void handle_undo_command(const char *user_cmd, CLI_Context *cli_context);
+
 void open_login_database(LoginTable *login_table);
 
 int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_params);
 
-//StatusCode delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_context, char *student_ID);
 
 
 

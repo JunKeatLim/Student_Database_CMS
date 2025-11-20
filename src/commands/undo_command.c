@@ -1,0 +1,56 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "student_table.h"
+#include "utils.h"
+#include "constants.h"
+#include "commands/undo_command.h"
+#include "commands/insert_command.h"
+#include "commands/delete_command.h"
+#include "commands/update_command.h"
+#include "database_context.h"
+
+
+void push_undo(UndoStack *stack, UndoEntry *entry){
+    printf("executing!\n");
+    if (stack->top >= MAX_UNDO - 1) {  // <- use ->
+        printf("TOO MUCH!\n");
+        return;
+    }
+    stack->undo_entries[++stack->top] = *entry; // <- use ->
+    printf("executing!PUSHED INTO stack\n");
+}
+
+void pop_undo(UndoStack *stack, UndoEntry *entry){
+    if (stack->top < 0) return; // empty stack
+    *entry = stack->undo_entries[stack->top--]; // <- use ->
+    printf("POPPED FROM STACK\n");
+}
+
+int is_undo_empty(UndoStack *stack){
+    return stack->top < 0; // <- use ->
+}
+
+void perform_undo(CLI_Context *cli_context){
+    if (is_undo_empty(&cli_context->undo_stack)){ // <- pass pointer
+        printf("Nothing to undo.\n");
+        return;
+    }
+
+    UndoEntry entry;
+    pop_undo(&cli_context->undo_stack, &entry); // <- pass pointer
+
+    switch (entry.command_type){
+        case CMD_INSERT:
+            printf("Happening! UNDO FOR INSERT\n");
+            execute_delete_command(cli_context, entry.new_value.ID);
+            break;
+        case CMD_UPDATE:
+            // TODO: Initialize UpdateParams from entry.old_value/new_value
+            break;
+        case CMD_DELETE:
+            printf("Happening! UNDO FOR DELETE\n");
+            execute_insert_command(cli_context, &entry.old_value);
+            break;
+    }
+}

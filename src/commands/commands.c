@@ -14,6 +14,7 @@
 #include "commands/update_command.h"
 #include "commands/delete_command.h"
 #include "commands/query_command.h"
+#include "commands/undo_command.h"
 #include "file_io.h"
 #include "cli_parser.h"
 
@@ -191,9 +192,8 @@ void handle_delete_command(const char *user_cmd, CLI_Context *cli_context) {
         print_status_message(ERROR_MISSING_ARGUMENTS, "DELETE command requires an ID (e.g., ID=123)");
         return;
     }
-
     // Execute
-    StatusCode status = execute_delete_command(cli_context->student_table, cli_context->hash_table, args.ID, cli_context->sort_cache);
+    StatusCode status = execute_delete_command(cli_context, args.ID);
     
     if (status == STATUS_OK) {
         print_status_message(STATUS_OK, "Student deleted successfully.");
@@ -227,7 +227,7 @@ void handle_insert_command(const char *user_cmd, CLI_Context *cli_context) {
     strcpy(new_student.programme, args.programme);
     new_student.mark = args.mark;
 
-    StatusCode status = execute_insert_command(cli_context->student_table, cli_context->hash_table, &new_student, cli_context->sort_cache);
+    StatusCode status = execute_insert_command(cli_context ,&new_student);
     
     if (status == STATUS_OK) {
         print_status_message(STATUS_OK, "Student inserted successfully.");
@@ -352,7 +352,12 @@ void handle_save_command(const char *user_cmd,CLI_Context *cli_context){
     }
 };
 
+void handle_undo_command(const char *user_cmd, CLI_Context *cli_context){
 
+    perform_undo(cli_context);
+
+
+}
 
 CommandEntry commands[] = {
 
@@ -363,6 +368,7 @@ CommandEntry commands[] = {
     {.name="INSERT",.permissionLevel="Staff", .func=handle_insert_command},
     {.name="DELETE", .permissionLevel="Staff",.func=handle_delete_command},
     {.name="QUERY", .permissionLevel="Student", .func=handle_query_command},
+    {.name="UNDO", .permissionLevel="Staff", .func=handle_undo_command},
     {.name=NULL,.func=NULL}
     
 };
