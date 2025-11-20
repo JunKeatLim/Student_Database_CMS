@@ -9,7 +9,7 @@
 
 
 
-StatusCode execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const Student *new_student);
+StatusCode execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const Student *new_student, StudentSortCache *sorted_student_cache);
 
 
 

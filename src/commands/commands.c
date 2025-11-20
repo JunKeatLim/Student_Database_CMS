@@ -402,7 +402,7 @@ void handle_delete_command(const char *user_cmd,CLI_Context *cli_context){
     if(status == STATUS_OK){
         printf("Testing testing this is supposed to only happen if it works\n");
         // DELETE ID=12 works but the error msg that displays is somewhat wrong/correct lol.
-        status = execute_delete_command(cli_context->student_table, cli_context->hash_table, student_ID);
+        status = execute_delete_command(cli_context->student_table, cli_context->hash_table, student_ID, cli_context->sort_cache);
         print_status_message(status, "DELETE command success\n");
         // Bug CMS: Error - Student not found: DELETE command success
     }
@@ -424,7 +424,7 @@ void handle_insert_command(const char *user_cmd,CLI_Context *cli_context){
     Student new_student = {0};
     
     if (insert_command_parser(user_cmd, &new_student) == 0){
-        StatusCode status = execute_insert_command(cli_context->student_table, cli_context->hash_table, &new_student);
+        StatusCode status = execute_insert_command(cli_context->student_table, cli_context->hash_table, &new_student, cli_context->sort_cache);
         if(status == STATUS_OK){
             print_status_message(STATUS_OK, "INSERT command success. Student inserted.");
         }
@@ -446,7 +446,7 @@ void handle_update_command(const char *user_cmd,CLI_Context *cli_context){
     UpdateStudentParams update_params = {0};
     if(!update_command_parser(user_cmd, &update_params)){
         // Success
-        StatusCode status = execute_update_student_command(cli_context->student_table, cli_context->hash_table, &update_params);
+        StatusCode status = execute_update_student_command(cli_context->student_table, cli_context->hash_table, &update_params, cli_context->sort_cache);
         if(status == STATUS_OK){
             print_status_message(STATUS_OK, "UPDATE command success. Student updated.");
         }

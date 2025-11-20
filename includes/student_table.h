@@ -57,6 +57,16 @@ typedef struct UpdateStudentParams {
     int update_study_hours_flag;   
 } UpdateStudentParams;
 
+typedef struct StudentSortCache {
+
+    char last_field[32];
+    char last_order[5];
+    Student **sorted_students;
+    int num_students;
+    int is_valid;
+
+} StudentSortCache;
+
 // Initialization of data structures
 int init_student_table(StudentTable *student_table);
 

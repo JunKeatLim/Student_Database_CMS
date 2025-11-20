@@ -6,15 +6,6 @@
 #include "errors.h"
 
 // Move these 2 structs somewhere else 
-typedef struct StudentSortCache {
-
-    char last_field[32];
-    char last_order[5];
-    Student **sorted_students;
-    int num_students;
-    int is_valid;
-
-} StudentSortCache;
 
 typedef struct CLI_Context {
     StudentTable *student_table;

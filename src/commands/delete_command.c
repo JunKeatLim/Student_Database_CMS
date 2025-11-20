@@ -63,7 +63,7 @@ static StatusCode delete_student_record(StudentTable *student_table, HashTable *
 
 
 
-StatusCode execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID){
+StatusCode execute_delete_command(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID, StudentSortCache *sorted_student_cache){
 
     
     if (is_hash_table_null(student_hash_table) || is_student_table_null(student_table) || !student_ID || strlen(student_ID) == 0 ){
@@ -84,6 +84,8 @@ StatusCode execute_delete_command(StudentTable *student_table, HashTable *studen
     }
 
     delete_student_record(student_table, student_hash_table, student_ID, student_index);
+    sorted_student_cache->is_valid = 0; 
+    sorted_student_cache->num_students--;
     printf("CMS: "COLOR_GREEN "Student %s deleted successfully.\n" COLOR_RESET, student_ID);
     return STATUS_OK;
 };

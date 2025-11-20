@@ -25,7 +25,7 @@ static bool validate_insert_input(const StudentTable *student_table, const HashT
     return true;
 }
 
-StatusCode execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const Student *new_student){
+StatusCode execute_insert_command(StudentTable *student_table, HashTable *student_hash_table, const Student *new_student, StudentSortCache *sorted_student_cache){
     if (!validate_insert_input(student_table, student_hash_table)) {
         return ERROR_UNKNOWN; 
     }
@@ -43,7 +43,11 @@ StatusCode execute_insert_command(StudentTable *student_table, HashTable *studen
 
     // 4. Add the student
     insert_student_into_hashentry(new_student->ID, new_index, student_hash_table);
-    add_student_to_student_table(student_table, *new_student); 
+    add_student_to_student_table(student_table, *new_student);
+    sorted_student_cache->is_valid = false;
+    sorted_student_cache->num_students++;
+
+    // Add Undo
 
     return STATUS_OK;
 }

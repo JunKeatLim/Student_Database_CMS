@@ -70,7 +70,7 @@ static void apply_student_updates(Student *student, UpdateStudentParams *update_
 
 
 
-StatusCode execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params){
+StatusCode execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params, StudentSortCache *sorted_student_cache){
 
     // UPDATE ID=2301234 Name="Joe mama" Programme="Drop out" Mark=69.6 Study_hours=12.5
     // Need to update the update parser to do stuff like the  above
@@ -87,6 +87,9 @@ StatusCode execute_update_student_command(StudentTable *student_table, HashTable
 
     Student *student = &student_table->students[student_being_updated_index]; // To not confuse myself this basically means an pointer address of the student so that i can modify it directly without creating a copy
     apply_student_updates(student,update_params);
+    sorted_student_cache->is_valid = 0;
+
+    // UNDO here also
     
     return STATUS_OK;
 }

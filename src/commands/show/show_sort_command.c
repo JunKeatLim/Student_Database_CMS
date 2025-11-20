@@ -6,7 +6,6 @@
 #include <ctype.h>
 #include "student_table.h"
 #include "hash_table.h"
-#include "commands.h" // Seriously move the Struct sorted cache to another file please.
 #include "commands/show/show_sort_command.h"
 #include "utils.h"
 #include "constants.h"

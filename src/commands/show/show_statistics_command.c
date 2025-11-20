@@ -7,7 +7,6 @@
 #include "student_table.h"
 #include "hash_table.h"
 #include "commands/show/show_statistics_command.h"
-#include "commands.h"
 #include "utils.h"
 #include "constants.h"
 
