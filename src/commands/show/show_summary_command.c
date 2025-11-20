@@ -13,15 +13,20 @@
 
 
 static StatusCode calculate_average_marks_of_students(StudentTable *student_table, float *average){
+    
+    float total_marks = 0.0f;
 
     for (int i = 0; i < student_table->row_count; i++){
-
-        *average += student_table->students[i].mark;
-
+        total_marks += student_table->students[i].mark;
     }
 
-    return *average / student_table->row_count;
+    if (student_table->row_count > 0) {
+        *average = total_marks / student_table->row_count;
+    } else {
+        *average = 0.0f;
+    }
 
+    return STATUS_OK;
 }
 
 

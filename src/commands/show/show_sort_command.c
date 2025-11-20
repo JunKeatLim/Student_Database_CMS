@@ -51,23 +51,12 @@ int cmp_mark_desc(const void *a, const void *b) {
     return -cmp_mark_asc(a, b);
 }
 
-int cmp_hours_asc(const void *a, const void *b) {
-    Student *s1 = *(Student **)a;
-    Student *s2 = *(Student **)b;
-    return (s1->study_hours > s2->study_hours) - (s1->study_hours < s2->study_hours);
-}
-
-int cmp_hours_desc(const void *a, const void *b) {
-    return -cmp_hours_asc(a, b);
-}
-
 static int is_valid_field(const char *field){
     const char *valid_fields[] = {
         "ID",
         "NAME",
         "PROGRAMME",
         "MARK",
-        "HOURS",
         NULL
     };
 
@@ -83,7 +72,7 @@ static int is_valid_field(const char *field){
 StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache *student_sort_cache , const char *field, const char *order){
     
     // First is to check if the field exists in the student_table.
-    // ID	Name	Programme	Mark	Hours Spent Studying
+    // ID	Name	Programme	Mark	
     if (is_student_table_null(student_table) || !field || !order ){
         return ERROR_NULL_POINTER;
     }
@@ -102,7 +91,7 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
         printf("is this happening rn?\n"); 
         for (int i = 0; i < student_sort_cache->num_students; i++){
             Student *student = student_sort_cache->sorted_students[i];
-            printf("%s %s %s %.2f %.2f\n", student->ID, student->name, student->programme, student->mark, student->study_hours);
+            printf("%s %s %s %.2f\n", student->ID, student->name, student->programme, student->mark);
         }
         return STATUS_OK;
 
@@ -135,8 +124,6 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
         cmp_func = (strcmp(order, "ASC") == 0) ? cmp_programme_asc : cmp_programme_desc;
     } else if (strcmp(field, "Mark") == 0) {
         cmp_func = (strcmp(order, "ASC") == 0) ? cmp_mark_asc : cmp_mark_desc;
-    } else if (strcmp(field, "Hours Spent Studying") == 0) {
-        cmp_func = (strcmp(order, "ASC") == 0) ? cmp_hours_asc : cmp_hours_desc;
     } else {
         // Fallback: unknown field
         return ERROR_UNKNOWN;
@@ -146,7 +133,7 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
     student_sort_cache->is_valid = 1;
     for(int i = 0; i < student_table->row_count; i++){
         Student *student = student_sort_cache->sorted_students[i];
-        printf("%s %s %s %.2f %.2f\n" ,student->ID, student->name, student->programme, student->mark, student->study_hours);
+        printf("%s %s %s %.2f\n" ,student->ID, student->name, student->programme, student->mark);
     }
     return STATUS_OK;
 

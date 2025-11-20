@@ -55,7 +55,7 @@ void open_login_database(LoginTable *login_table);
 
 int update_command_parser(const char *raw_cmd, UpdateStudentParams *update_params);
 
-StatusCode delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_context, char *student_ID);
+//StatusCode delete_and_query_cmd_parser(const char *raw_cmd, CLI_Context *cli_context, char *student_ID);
 
 
 

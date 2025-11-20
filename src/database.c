@@ -12,7 +12,7 @@
 
 
 
-// Open helper functions JR UPDATED MORE BETTER I HOPE
+// Open helper functions
 static void load_students_from_file(FILE *database_file_ptr, StudentTable *student_table, HashTable *student_hash_table) {
     Student temp_student;
     int invalid_count = 0;
@@ -23,8 +23,7 @@ static void load_students_from_file(FILE *database_file_ptr, StudentTable *stude
         // Check if student data is valid before inserting
         if (strlen(temp_student.ID) == 0 || strlen(temp_student.name) == 0 ||
             strlen(temp_student.programme) == 0 || temp_student.mark < 0.0f ||
-            temp_student.mark > 100.0f || temp_student.study_hours < 0.0f ||
-            temp_student.study_hours > 200.0f) {
+            temp_student.mark > 100.0f ){
             invalid_count++;
             continue;
         }

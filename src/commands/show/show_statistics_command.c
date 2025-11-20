@@ -25,9 +25,20 @@ static StatusCode calculate_advanced_statistics(StudentTable *student_table, Stu
     double sum_diff_squared = 0.0;
     double mean = 0.0;
     
-    // calculate mean
+    // reset histogram bins
+    for (int i = 0; i < 10; i++){
+        stats->histogram_bins[i] = 0;
+    }
+    
+    // calculate mean and build histogram
     for (int i = 0; i < n; i++){
-        sum += student_table->students[i].mark;
+        float mark = student_table->students[i].mark;
+        sum += mark;
+        int range_index = (int)(mark / 10.0);
+        if (range_index >= 10) range_index = 9; // Cap 100.0 to the last bin
+        if (range_index < 0) range_index = 0;   // Safety cap
+        
+        stats->histogram_bins[range_index]++;
     }
     mean = sum / n;
 
@@ -59,21 +70,12 @@ static StatusCode calculate_advanced_statistics(StudentTable *student_table, Stu
         stats->median_mark = marks_array[n / 2];
     }
     
-    // calculate mode using range method
-    int range[10] = {0}; // 10 bins for score ranges incremented by 10 0-9, 10-19, ..., 90-100
-    for (int i = 0; i < n; i++){
-        int range_index = (int)(marks_array[i] / 10);
-        if (range_index > 9) range_index = 9; // cap to last range for marks of 100
-        if (range_index < 0) range_index = 0; // cap to first range for marks below 0
-        range[range_index]++;
-        }
-    
-    // find mode range
+    // find mode range and build histogram
     int max_count = 0;
     int mode_index = 0;
     for (int i = 0; i < 10; i++){
-        if (range[i] > max_count){
-            max_count = range[i];
+        if (stats->histogram_bins[i] > max_count){
+            max_count = stats->histogram_bins[i];
             mode_index = i;
         }
     }
@@ -81,36 +83,6 @@ static StatusCode calculate_advanced_statistics(StudentTable *student_table, Stu
     stats->mode_range_count = max_count;
     stats->mode_range_start = mode_index * 10.0;
     stats->mode_range_end = (mode_index == 9) ? 100.0 : (mode_index * 10 + 9); // last range ends at 100
-
-    // correlation coefficient calculation
-    double sumX = 0.0; // sum of study hours
-    double sumY = 0.0; // sum of marks
-    double sumXY = 0.0; // sum of product of study hours and marks
-    double sumX2 = 0.0; // sum of squares of study hours
-    double sumY2 = 0.0; // sum of squares of marks
-    for (int i = 0; i < n; i++){
-        double x = student_table->students[i].study_hours;
-        double y = student_table->students[i].mark;
-        sumX += x;
-        sumY += y;
-        sumXY += x * y;
-        sumX2 += x * x;
-        sumY2 += y * y;
-    }
-
-    double numerator = n * sumXY - sumX * sumY;
-    double denominator1 = (n * sumX2 - sumX * sumX);
-    double denominator2 = (n * sumY2 - sumY * sumY);
-    if (denominator1 <= 0 || denominator2 <= 0){
-        stats->has_correlation = 0; // invalid correlation due to zero variance
-        stats->correlation_coefficient = 0.0;
-    }
-    else{
-        double denominator = sqrt(denominator1 * denominator2);
-        stats->correlation_coefficient = numerator / denominator;
-        stats->has_correlation = 1; // valid correlation calculated
-    }
-
 
     free(marks_array);
 
@@ -131,24 +103,58 @@ StatusCode execute_advanced_statistics(StudentTable *student_table){
     printf("Variance: %.2f\n", stats.variance);
     printf("Standard deviation: %.2f\n", stats.standard_deviation);
     printf("Mode: %.2f - %.2f (Amount of students: %d)\n", stats.mode_range_start, stats.mode_range_end, stats.mode_range_count);
-    printf("\n--- Correlation Analysis (Mark vs. Study Hours) ---\n");
-    if (stats.has_correlation == 1) {
-        double r = stats.correlation_coefficient;
-        printf("Pearson Correlation (r): \t%.4f\n", r);
-        if (r > 0.7) {
-            printf("Strong positive correlation.\n");
-        } else if (r > 0.3) {
-            printf("Moderate positive correlation.\n");
-        } else if (r > -0.3) {
-            printf("Weak or no correlation.\n");
-        } else if (r > -0.7) {
-            printf("Moderate negative correlation.\n");
-        } else {
-            printf("Strong negative correlation.\n");
-        }
-    } 
-    else {
-        printf("Correlation could not be calculated (data may be constant).\n");
+    // --- ASCII HISTOGRAM LOGIC ---
+    printf("\n" COLOR_YELLOW "=== Mark Distribution ===" COLOR_RESET "\n");
+    printf("Range    | Graph                                | Count  (%%)\n");
+    printf("---------|--------------------------------------|--------------\n");
+
+    // Find max bin to scale the graph properly
+    int max_bin_count = 0;
+    for(int i=0; i<10; i++) {
+        if(stats.histogram_bins[i] > max_bin_count) max_bin_count = stats.histogram_bins[i];
     }
+
+    for (int i = 0; i < 10; i++) {
+        int range_start = i * 10;
+        int range_end = (i == 9) ? 100 : (i * 10 + 9);
+        int count = stats.histogram_bins[i];
+        float percentage = 0.0f;
+        if (student_table->row_count > 0) {
+             percentage = (float)count / student_table->row_count * 100.0f;
+        }
+        
+        // Color Grading: Red < 50, Yellow < 70, Green >= 70
+        const char* bar_color = COLOR_RED;
+        if (range_start >= 70) bar_color = COLOR_GREEN;
+        else if (range_start >= 50) bar_color = COLOR_YELLOW;
+
+        // Print Range Label
+        printf("%2d - %-3d | ", range_start, range_end);
+        
+        // Switch to color
+        printf("%s", bar_color);
+
+        // Draw Bar (Scaled to max 30 characters wide)
+        int bar_length = 0;
+        if (max_bin_count > 0) {
+            bar_length = (count * 30) / max_bin_count; 
+        }
+        // If there is a count but bar is too small to see, show at least 1 char
+        if (count > 0 && bar_length == 0) bar_length = 1;
+
+        for (int b = 0; b < bar_length; b++) {
+            printf("\u2588"); // The bar character
+        }
+        
+        // Fill remaining space with empty spaces for alignment
+        for (int s = bar_length; s < 30; s++) {
+            printf(" ");
+        }
+
+        // Reset color and print numbers
+        printf(COLOR_RESET);
+        printf(" | %-4d  (%5.1f%%)\n", count, percentage);
+    }
+    printf("\n");
     return STATUS_OK;
 }

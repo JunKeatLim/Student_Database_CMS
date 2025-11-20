@@ -22,25 +22,23 @@ static StatusCode display_all_students(StudentTable *student_table)
         printf("CMS: "COLOR_YELLOW"Student Table is currently empty."COLOR_RESET"\n");
         return STATUS_OK;
     }
-    printf("\n%-4s %-10s %-20s %-25s %-5s %-5s\n",
+    printf("\n%-4s %-10s %-20s %-25s %-5s\n",
             "No.",
             "ID",
             "Student Name", 
             "Programme", 
-            "Mark",
-            "Hours Spent Studying");
+            "Mark");
 
     printf("-------------------------------------------------------------------\n");
 
     for (int i = 0; i < student_table->row_count; i++) 
     {
-        printf("%-4d %-10s %-20s %-25s %-5.1f %-5.1f\n",
+        printf("%-4d %-10s %-20s %-25s %-5.1f\n",
             i+1,
             student_table->students[i].ID,
             student_table->students[i].name,
             student_table->students[i].programme,
-            student_table->students[i].mark,
-            student_table->students[i].study_hours);
+            student_table->students[i].mark);
     }
     printf("-------------------------------------------------------------------\n");
 

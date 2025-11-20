@@ -8,7 +8,6 @@ typedef struct Student{
     char name[MAX_NAME_LENGTH];
     char programme[MAX_PROGRAMME_LENGTH];
     float mark;
-    float study_hours;
 } Student;
 
 typedef struct StudentTable{
@@ -34,8 +33,7 @@ typedef struct StudentStatistics{
     float mode_range_start;
     float mode_range_end;
     int has_statistics; // To indicate if statistics are valid before printing
-    double correlation_coefficient;
-    int has_correlation; // To indicate if correlation is valid before printing
+    int histogram_bins[10];
 } StudentStatistics;
 
 
@@ -53,8 +51,6 @@ typedef struct UpdateStudentParams {
     float mark;
     int update_mark_flag;          
 
-    float study_hours;
-    int update_study_hours_flag;   
 } UpdateStudentParams;
 
 typedef struct StudentSortCache {

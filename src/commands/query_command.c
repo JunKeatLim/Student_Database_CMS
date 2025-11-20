@@ -28,13 +28,12 @@ StatusCode execute_query_command(StudentTable *student_table, HashTable *hash_ta
     Student *queried_student = &student_table->students[index_of_student];
 
     printf("CMS: The record with ID=%s is found in the data table\n", student_ID);
-    printf("%-10s %-20s %-25s %-8s %-12s\n", "ID", "Name", "Programme", "Mark", "Study Hours");
-    printf("%-10s %-20s %-25s %-8.2f %-12.2f\n", 
+    printf("%-10s %-20s %-25s %-8s \n", "ID", "Name", "Programme", "Mark");
+    printf("%-10s %-20s %-25s %-8.2f \n", 
        queried_student->ID, 
        queried_student->name, 
        queried_student->programme, 
-       queried_student->mark, 
-       queried_student->study_hours);
+       queried_student->mark);
 
     return STATUS_OK;
 }

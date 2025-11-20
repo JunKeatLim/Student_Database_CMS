@@ -25,11 +25,6 @@ static bool validate_update_params(const UpdateStudentParams *params){
 
     }
 
-    if (params->update_study_hours_flag && params->study_hours < 0){
-        printf("CMS: Study hours cannot be negative.\n");
-        return false;
-    }
-
     if (params->update_name_flag && strlen(params->name) == 0){
         printf("CMS: Name cannot be empty.\n");
         return false;
@@ -58,11 +53,6 @@ static void apply_student_updates(Student *student, UpdateStudentParams *update_
     if (update_params->update_mark_flag) {
             
         student->mark = update_params->mark;
-    }
-
-    if (update_params->update_study_hours_flag) {
-            
-        student->study_hours = update_params->study_hours;
     }
 
 }
