@@ -83,7 +83,7 @@ int main(){
             printf("\nEnter your email: ");
             fgets(inputEmail, sizeof(inputEmail), stdin);
             inputEmail[strcspn(inputEmail, "\n")] = '\0';
-            if (strcmp(inputEmail, "0") == 0 || strcmp(inputEmail, "exit") == 0 || strcmp(inputEmail, "quit") == 0)
+            if (strcmp(inputEmail, "0") == 0)
             {
                 printf("Program ended. CMS shutting down.\n");
                 free_student_table(&student_table);
@@ -111,14 +111,14 @@ int main(){
                 continue;  // If safe read command func determine that input is wrong this will execute too
             }
 
-            if (strcmp(cmd, "0") == 0 || strcmp(cmd, "exit") == 0 || strcmp(cmd, "quit") == 0){
+            if (strcmp(cmd, "0") == 0){
                 printf("Program ended. CMS shutting down.\n");
                 free_student_table(&student_table);
                 free_hash_table(&student_hash_table);
                 endProgram = 1;
                 break;
             }
-            if (strcmp(cmd, "LOGOUT") == 0)
+            if (strcasecmp(cmd, "LOGOUT") == 0)
             {
                 printf("Logging out...");
                 userType = NULL;

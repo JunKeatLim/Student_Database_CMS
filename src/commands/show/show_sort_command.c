@@ -14,7 +14,7 @@
 int cmp_id_asc(const void *a, const void *b) {
     Student *s1 = *(Student **)a;
     Student *s2 = *(Student **)b;
-    return strcmp(s1->ID, s2->ID);
+    return strcasecmp(s1->ID, s2->ID);
 }
 
 int cmp_id_desc(const void *a, const void *b) {
@@ -24,7 +24,7 @@ int cmp_id_desc(const void *a, const void *b) {
 int cmp_name_asc(const void *a, const void *b) {
     Student *s1 = *(Student **)a;
     Student *s2 = *(Student **)b;
-    return strcmp(s1->name, s2->name);
+    return strcasecmp(s1->name, s2->name);
 }
 
 int cmp_name_desc(const void *a, const void *b) {
@@ -34,7 +34,7 @@ int cmp_name_desc(const void *a, const void *b) {
 int cmp_programme_asc(const void *a, const void *b) {
     Student *s1 = *(Student **)a;
     Student *s2 = *(Student **)b;
-    return strcmp(s1->programme, s2->programme);
+    return strcasecmp(s1->programme, s2->programme);
 }
 
 int cmp_programme_desc(const void *a, const void *b) {
@@ -61,7 +61,7 @@ static int is_valid_field(const char *field){
     };
 
     for (int i = 0; valid_fields[i] != NULL; i++){
-        if (strcmp(field, valid_fields[i])){
+        if (strcasecmp(field, valid_fields[i])){
             return 1;
         }
     }
@@ -82,8 +82,8 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
     }
     // Use cache sorted array if cache sorted array is same as sorted command.
     if(student_sort_cache->is_valid &&
-       strcmp(field, student_sort_cache->last_field) == 0 &&
-       strcmp(student_sort_cache->last_order, order) == 0 &&
+       strcasecmp(field, student_sort_cache->last_field) == 0 &&
+       strcasecmp(student_sort_cache->last_order, order) == 0 &&
        student_sort_cache->num_students == student_table->row_count ){
 
         // Using cache sorted array!
@@ -115,15 +115,15 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
 
     int (*cmp_func)(const void*, const void*);
     // its sorting time
-    if (strcmp(field, "ID") == 0){
-        cmp_func = (strcmp(order,"ASC") == 0) ? cmp_id_asc : cmp_id_desc;
+    if (strcasecmp(field, "ID") == 0){
+        cmp_func = (strcasecmp(order,"ASC") == 0) ? cmp_id_asc : cmp_id_desc;
     }
-    else if (strcmp(field, "Name") == 0) {
-    cmp_func = (strcmp(order, "ASC") == 0) ? cmp_name_asc : cmp_name_desc;
-    } else if (strcmp(field, "Programme") == 0) {
-        cmp_func = (strcmp(order, "ASC") == 0) ? cmp_programme_asc : cmp_programme_desc;
-    } else if (strcmp(field, "Mark") == 0) {
-        cmp_func = (strcmp(order, "ASC") == 0) ? cmp_mark_asc : cmp_mark_desc;
+    else if (strcasecmp(field, "Name") == 0) {
+    cmp_func = (strcasecmp(order, "ASC") == 0) ? cmp_name_asc : cmp_name_desc;
+    } else if (strcasecmp(field, "Programme") == 0) {
+        cmp_func = (strcasecmp(order, "ASC") == 0) ? cmp_programme_asc : cmp_programme_desc;
+    } else if (strcasecmp(field, "Mark") == 0) {
+        cmp_func = (strcasecmp(order, "ASC") == 0) ? cmp_mark_asc : cmp_mark_desc;
     } else {
         // Fallback: unknown field
         return ERROR_UNKNOWN;

@@ -42,7 +42,7 @@ void command_parser(const char *cmd, const char *userType, CLI_Context *cli_cont
     // Iterate though the command table to find the command.
     for (int i = 0; commands[i].name != NULL; i++){
         
-        if (strcmp(token, commands[i].name) == 0){
+        if (strcasecmp(token, commands[i].name) == 0){
             if (strncmp(userType, "Staff", 5) == 0)
             {
                 commands[i].func(cmd, cli_context);
@@ -85,7 +85,7 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
 
     StatusCode status = STATUS_OK;
 
-    if (strcmp(cli_tokens[1], "ALL") == 0){
+    if (strcasecmp(cli_tokens[1], "ALL") == 0){
         // SHOW ALL
         char *field = NULL;
         char *order = "ASC"; // default SORT
@@ -97,7 +97,7 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
                 return;
             }
 
-            if (strcmp(cli_tokens[2],"SORT") != 0 || strcmp(cli_tokens[3], "BY") != 0){
+            if (strcasecmp(cli_tokens[2],"SORT") != 0 || strcasecmp(cli_tokens[3], "BY") != 0){
                 print_status_message(ERROR_INVALID_COMMAND, "Expected: SHOW ALL SORT BY <FIELD> [ASC|DESC]\n");
                 printf("going wrong here!222");
                 return;
@@ -108,7 +108,7 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
                 order = cli_tokens[5];
             }
 
-            if (strcmp(order, "ASC") != 0 && strcmp(order, "DESC") != 0){
+            if (strcasecmp(order, "ASC") != 0 && strcasecmp(order, "DESC") != 0){
                 print_status_message(ERROR_INVALID_COMMAND, "Sort order must be ASC or DESC.\n");
                 return;
             }
@@ -124,7 +124,7 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
         
     }
 
-    else if (strcmp(cli_tokens[1], "SUMMARY") == 0){
+    else if (strcasecmp(cli_tokens[1], "SUMMARY") == 0){
         if (num_tokens != 2){
             print_status_message(ERROR_INVALID_COMMAND, "Unexpected extra input.\n");
             return;
@@ -134,7 +134,7 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
         status = execute_show_student_summary(cli_context->student_table);
     }
 
-    else if (strcmp(cli_tokens[1], "STATISTICS") == 0){
+    else if (strcasecmp(cli_tokens[1], "STATISTICS") == 0){
         if (num_tokens != 2) {
             print_status_message(ERROR_INVALID_COMMAND, "Unexpected extra input.\n");
             return;
