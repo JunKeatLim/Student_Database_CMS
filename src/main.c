@@ -43,15 +43,11 @@ void safe_read_command(char *buffer, size_t size){
 
 int main(){
 
-    // TODO: Literally every function is not error handled. Please fix
-    // Text file is split by tabs for each row.
-
-
-    DatabaseMetaData db_metadata;
-    StudentTable student_table;
-    HashTable student_hash_table;
-    StudentSortCache student_sort_cache;
-    LoginTable login_table;
+    DatabaseMetaData db_metadata = {0};
+    StudentTable student_table = {0};
+    HashTable student_hash_table = {0};
+    StudentSortCache student_sort_cache = {0};
+    LoginTable login_table = {0};
     CLI_Context cli_context = { 
         .student_table = &student_table
         ,.hash_table = &student_hash_table,
