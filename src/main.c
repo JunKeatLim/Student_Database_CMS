@@ -42,7 +42,6 @@ void safe_read_command(char *buffer, size_t size){
 
 
 int main(){
-
     DatabaseMetaData db_metadata = {0};
     StudentTable student_table = {0};
     HashTable student_hash_table = {0};
@@ -107,7 +106,7 @@ int main(){
             safe_read_command(cmd, sizeof(cmd));
 
             if (cmd[0] == '\0'){
-                printf("test wrong input\n");
+                printf("CMS: Error - Empty input detected.\n");
                 continue;  // If safe read command func determine that input is wrong this will execute too
             }
 

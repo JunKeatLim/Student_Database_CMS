@@ -168,6 +168,6 @@ int file_io_read_login_data(Login *login, FILE *login_file){
         return 1;
     }
 
-    printf("%s %s %s %s\n", login->name, login->email, login->password, login->userType);
+    //printf("%s %s %s %s\n", login->name, login->email, login->password, login->userType);
     return 0; // success
 }

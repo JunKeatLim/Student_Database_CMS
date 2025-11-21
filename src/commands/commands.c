@@ -204,6 +204,12 @@ void handle_delete_command(const char *user_cmd, CLI_Context *cli_context) {
 
 
 void handle_insert_command(const char *user_cmd, CLI_Context *cli_context) {
+
+    if (cli_context->is_database_open == 0) {
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        return;
+    }
+
     ParsedArgs args;
     char error_message[256] = {0};
     // Parse and Check for Formatting Errors (Garbage inputs)

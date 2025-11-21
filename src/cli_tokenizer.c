@@ -2,9 +2,6 @@
 #include <string.h>
 
 
-// The tokenizer will split the user input by spaces
-// Stores it into tokenizer array and returns it for it to be parsed.
-
 int tokenize_cli_command(char *input, char *tokens[], int max_tokens){
 
     int count = 0;

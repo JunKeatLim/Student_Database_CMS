@@ -5,7 +5,7 @@
 
 
 // Declare constants for hashmap use
-static const int PRIME_SIZES[] = {11, 23, 47, 97, 197, 397, 797, 1597};
+static const int PRIME_SIZES[] = {11, 23, 47, 97, 197, 397, 797, 1597, 3203, 6421, 12853, 25717, 51437, 102877, 205759, 411527, 823117, 1646237};
 static const int PRIME_SIZES_COUNT = 8;
 
 
@@ -157,7 +157,7 @@ int insert_student_into_hashentry(const char *student_ID, int student_index, Has
     
     if ((double)(student_hash_table->count + 1) / student_hash_table->size > 0.75){
         resize_hashtable(student_hash_table);
-        printf("Resized happened");
+        //printf("Resized happened");
         raw_hash = hash_function_fnv1a(student_ID);
         bucket_index = raw_hash % student_hash_table->size;
     }
@@ -179,8 +179,8 @@ int insert_student_into_hashentry(const char *student_ID, int student_index, Has
     student_hash_table->hash_entries_buckets[bucket_index] = new_hash_entry;
 
     student_hash_table->count++;
-    printf("The ID inserted and index in hashmap is ID=%s and HashmapIndex=%d\n",student_ID,bucket_index);
-    printf("Successfully inserted\n\n");
+    //printf("The ID inserted and index in hashmap is ID=%s and HashmapIndex=%d\n",student_ID,bucket_index);
+    //printf("Successfully inserted\n\n");
 
     return 0;
 }

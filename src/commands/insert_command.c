@@ -34,11 +34,7 @@ StatusCode execute_insert_command(CLI_Context *cli_context, const Student *new_s
         return ERROR_STUDENT_ALREADY_EXISTS;
     }
 
-    // 3. Check for database full
     int new_index =  cli_context->student_table->row_count;
-    if (new_index >= cli_context->student_table->capacity) {
-        return ERROR_DATABASE_FULL;
-    }
 
     // 4. Add the student
     insert_student_into_hashentry(new_student->ID, new_index, cli_context->hash_table);

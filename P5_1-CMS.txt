@@ -3,16 +3,6 @@ Authors: Erfan, Chee Long, Jun Keat, Joel, Jia Rong
 
 Table Name: StudentRecords
 ID	Name	Programme	Mark
-2301234	Joe	Drop	69.6
-2201234	Isaac Teo	Computer Science	63.4
-2304567	John Levoy	Digital Supply Chain	85.9
-2307891	Emily Watson	Software Engineering	78.2
-2205678	Michael Tan	Computer Science	71.8
-2312345	Sarah Lim	Digital Supply Chain	82.5
-2213456	David Kumar	Software Engineering	65.7
-2309876	Olivia Rodriguez	Computer Science	89.3
-2314567	James Lee	Digital Supply Chain	74.1
-2208765	Sophia Garcia	Software Engineering	80.6
-2315678	Daniel Wang	Computer Science	68.9
-2315679	Zane Oreo	Applied Computing	89.3
-2500584	Lim Chee Long	Applied Computing	80.0
+2500584	Lim Chee Long	Applied Computing	90.0
+2500585	John Doe	Applied Computing	70.0
+2500586	Dave	Applied AI	60.0

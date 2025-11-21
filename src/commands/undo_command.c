@@ -12,19 +12,16 @@
 
 
 void push_undo(UndoStack *stack, UndoEntry *entry){
-    printf("executing!\n");
     if (stack->top >= MAX_UNDO - 1) {  // <- use ->
-        printf("TOO MUCH!\n");
         return;
     }
     stack->undo_entries[++stack->top] = *entry; // <- use ->
-    printf("executing!PUSHED INTO stack\n");
 }
 
 void pop_undo(UndoStack *stack, UndoEntry *entry){
     if (stack->top < 0) return; // empty stack
     *entry = stack->undo_entries[stack->top--]; // <- use ->
-    printf("POPPED FROM STACK\n");
+    printf("CMS: Undo-ing last command! \n");
 }
 
 int is_undo_empty(UndoStack *stack){
