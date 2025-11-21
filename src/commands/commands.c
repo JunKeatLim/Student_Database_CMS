@@ -291,7 +291,7 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
     }
 
     // Execute
-    StatusCode status = execute_update_student_command(cli_context->student_table, cli_context->hash_table, &params, cli_context->sort_cache);
+    StatusCode status = execute_update_student_command(cli_context, &params);
     
     if (status == STATUS_OK) {
         print_status_message(STATUS_OK, "Student record updated successfully.");

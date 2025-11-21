@@ -10,7 +10,7 @@
 
 
 
-StatusCode execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params, StudentSortCache *sorted_student_cache);
+StatusCode execute_update_student_command(CLI_Context *cli_context , UpdateStudentParams *update_params);
 
 
 

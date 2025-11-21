@@ -8,7 +8,7 @@
 #include "hash_table.h"
 #include "utils.h"
 #include "constants.h"
-
+#include "database_context.h"
 
 
 // Update helper functions
@@ -60,26 +60,37 @@ static void apply_student_updates(Student *student, UpdateStudentParams *update_
 
 
 
-StatusCode execute_update_student_command(StudentTable *student_table, HashTable *student_hash_table, UpdateStudentParams *update_params, StudentSortCache *sorted_student_cache){
+StatusCode execute_update_student_command(CLI_Context *cli_context, UpdateStudentParams *update_params){
 
-    // UPDATE ID=2301234 Name="Joe mama" Programme="Drop out" Mark=69.6 Study_hours=12.5
-    // Need to update the update parser to do stuff like the  above
 
     if(!validate_update_params(update_params)){
         return ERROR_INVALID_FORMAT;
     }
 
-    int student_being_updated_index = query_student_from_hashmap(update_params->ID, student_hash_table);
+    int student_being_updated_index = query_student_from_hashmap(update_params->ID, cli_context->hash_table);
 
     if (student_being_updated_index == -1){
         return ERROR_STUDENT_NOT_FOUND;
     }
 
-    Student *student = &student_table->students[student_being_updated_index]; // To not confuse myself this basically means an pointer address of the student so that i can modify it directly without creating a copy
+    Student *student = &cli_context->student_table->students[student_being_updated_index]; // To not confuse myself this basically means an pointer address of the student so that i can modify it directly without creating a copy
+
+    // Create a copy of old student for undo
+    Student old_student = *student;
+
     apply_student_updates(student,update_params);
-    sorted_student_cache->is_valid = 0;
+    cli_context->sort_cache->is_valid = 0;
+
+    // Save new value for Undo. New student goes to entry.new_value
+    Student new_student = *student;
 
     // UNDO here also
-    
+    UndoEntry entry;
+    entry.command_type = CMD_UPDATE;
+    entry.old_value = old_student;
+    entry.new_value = new_student;
+
+    push_undo(&cli_context->undo_stack, &entry);
+
     return STATUS_OK;
 }

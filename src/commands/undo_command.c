@@ -47,6 +47,23 @@ void perform_undo(CLI_Context *cli_context){
             break;
         case CMD_UPDATE:
             // TODO: Initialize UpdateParams from entry.old_value/new_value
+            UpdateStudentParams params;
+            memset(&params, 0, sizeof(UpdateStudentParams));
+            strcpy(params.ID, entry.old_value.ID);
+            
+            strcpy(params.name, entry.old_value.name);
+            params.update_name_flag = 1;
+
+            strcpy(params.programme, entry.old_value.programme);
+            params.update_programme_flag = 1;
+
+            params.mark = entry.old_value.mark;
+            params.update_mark_flag = 1;
+
+            execute_update_student_command(cli_context, &params);
+
+            
+
             break;
         case CMD_DELETE:
             printf("Happening! UNDO FOR DELETE\n");
