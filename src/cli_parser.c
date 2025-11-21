@@ -43,6 +43,7 @@ StatusCode parse_kv_args(const char *raw_args, ParsedArgs *out_args, char *error
     buffer[MAX_COMMAND_LENGTH - 1] = '\0';
 
     char *cursor = buffer;
+    int is_first_pair = 1;
 
     while (*cursor != '\0') {
         while (*cursor && isspace((unsigned char)*cursor)) cursor++;
@@ -57,6 +58,14 @@ StatusCode parse_kv_args(const char *raw_args, ParsedArgs *out_args, char *error
         *eq_pos = '\0'; 
         char *key = cursor;
         char *value_start = eq_pos + 1;
+
+        if(is_first_pair){
+            if (!strings_equal_ci(key, "ID")) {
+                if (error_msg) snprintf(error_msg, 256, "Strict format: 'ID' must be the first field.");
+                return ERROR_INVALID_FORMAT;
+            }
+            is_first_pair = 0;
+        }
         
         //Value Parsing Logic 
         char value[128] = {0};

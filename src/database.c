@@ -48,14 +48,14 @@ static void load_students_from_file(FILE *database_file_ptr, StudentTable *stude
 }
 
 
-
+/*
 // Keep it here till the end.
 static void get_user_input(char *buffer, int length) {
     
     fgets(buffer, length, stdin);
     buffer[strcspn(buffer, "\n")] = 0;
 }
-
+*/
 
 
 // contains the data structures for the database

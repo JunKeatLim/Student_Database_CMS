@@ -143,7 +143,7 @@ StatusCode execute_advanced_statistics(StudentTable *student_table){
         if (count > 0 && bar_length == 0) bar_length = 1;
 
         for (int b = 0; b < bar_length; b++) {
-            printf("\u2588"); // The bar character
+            printf("#"); // Bar character
         }
         
         // Fill remaining space with empty spaces for alignment

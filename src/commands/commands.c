@@ -353,9 +353,8 @@ void handle_save_command(const char *user_cmd,CLI_Context *cli_context){
 };
 
 void handle_undo_command(const char *user_cmd, CLI_Context *cli_context){
-
+    (void)user_cmd;
     perform_undo(cli_context);
-
 
 }
 
