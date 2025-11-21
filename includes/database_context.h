@@ -22,6 +22,7 @@ typedef struct CLI_Context {
     UndoStack undo_stack;
     
     int is_database_open;
+    int is_undoing_command; // 0 for normal command, 1 when inside perform_undo
 } CLI_Context;
 
 #endif

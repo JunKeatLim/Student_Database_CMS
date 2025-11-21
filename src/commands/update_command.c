@@ -85,12 +85,15 @@ StatusCode execute_update_student_command(CLI_Context *cli_context, UpdateStuden
     Student new_student = *student;
 
     // UNDO here also
-    UndoEntry entry;
-    entry.command_type = CMD_UPDATE;
-    entry.old_value = old_student;
-    entry.new_value = new_student;
+    if (cli_context->is_undoing_command == 0){
+        UndoEntry entry;
+        entry.command_type = CMD_UPDATE;
+        entry.old_value = old_student;
+        entry.new_value = new_student;
 
-    push_undo(&cli_context->undo_stack, &entry);
+        push_undo(&cli_context->undo_stack, &entry);
+    }
+
 
     return STATUS_OK;
 }

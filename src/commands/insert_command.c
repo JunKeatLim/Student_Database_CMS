@@ -47,11 +47,15 @@ StatusCode execute_insert_command(CLI_Context *cli_context, const Student *new_s
     cli_context->sort_cache->num_students++;
 
     // Add Undo
-    UndoEntry entry;
-    entry.command_type = CMD_INSERT;
-    entry.new_value = *new_student;
-    memset(&entry.old_value, 0, sizeof(Student));
-    push_undo(&cli_context->undo_stack, &entry);    
+    if (cli_context->is_undoing_command == 0){
+        UndoEntry entry;
+        entry.command_type = CMD_INSERT;
+        entry.new_value = *new_student;
+        
+        memset(&entry.old_value, 0, sizeof(Student));
+        push_undo(&cli_context->undo_stack, &entry);
+    }
+    
 
     return STATUS_OK;
 }

@@ -40,6 +40,8 @@ void perform_undo(CLI_Context *cli_context){
     UndoEntry entry;
     pop_undo(&cli_context->undo_stack, &entry); // <- pass pointer
 
+    cli_context->is_undoing_command = 1;
+
     switch (entry.command_type){
         case CMD_INSERT:
             printf("Happening! UNDO FOR INSERT\n");
@@ -70,4 +72,7 @@ void perform_undo(CLI_Context *cli_context){
             execute_insert_command(cli_context, &entry.old_value);
             break;
     }
+
+    // Clear the flag after the rollback is complete
+    cli_context->is_undoing_command = 0;
 }

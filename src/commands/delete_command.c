@@ -92,12 +92,17 @@ StatusCode execute_delete_command(CLI_Context *cli_context ,const char *student_
     cli_context->sort_cache->num_students--;
 
     // Push Undo
-    UndoEntry entry;
-    entry.command_type = CMD_DELETE;
-    entry.old_value = deleted_student;
-    memset(&entry.new_value, 0, sizeof(Student));
-    push_undo(&cli_context->undo_stack, &entry);
-    printf("Undo stack top after delete: %d\n", cli_context->undo_stack.top);
+    if(cli_context->is_undoing_command == 0){
+        UndoEntry entry;
+        entry.command_type = CMD_DELETE;
+        entry.old_value = deleted_student;
+
+        memset(&entry.new_value, 0, sizeof(Student));
+        push_undo(&cli_context->undo_stack, &entry);
+        printf("Undo stack top after delete: %d\n", cli_context->undo_stack.top);
+
+    }
+
 
 
     printf("CMS: "COLOR_GREEN "Student %s deleted successfully.\n" COLOR_RESET, student_ID);
