@@ -1,44 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "database.h"
-#include "database_context.h"
 #include "commands/undo_command.h" // Seriously go and put the undo struct somewhere else.
 #include "file_io.h"
 #include "utils.h"
-#include "commands.h"
+#include "commands/commands.h"
 #include "constants.h"
 #include "login.h"
-#include "student_table.h"
+#include "models/student_table.h"
+#include "models/hash_table.h"
+#include "models/database_meta.h"
+#include "models/database_context.h"
 
 
-void safe_read_command(char *buffer, size_t size){
-
-    if (fgets(buffer, size, stdin) == NULL){
-        if (feof(stdin)){
-            printf("\nCMS: EOF detected. Exiting gracefully.\n");
-            exit(0);
-        }
-        else{
-            perror("CMS: Error reading input");
-            clearerr(stdin);
-        }
-        buffer[0] = '\0';
-        return;
-    }
-
-    size_t len = strlen(buffer);
-    if (len > 0 && buffer[len-1] != '\n'){
-        int c;
-        while ((c = getchar()) != '\n' && c != EOF);
-        printf("CMS: " COLOR_RED "Input too long (max %zu chars). Try again.\n" COLOR_RESET, size-1);
-        buffer[0] = '\0';
-        return;
-    }
-
-    buffer[strcspn(buffer, "\n")] = '\0';
-
-}
 
 
 int main(){
@@ -80,8 +54,14 @@ int main(){
             char inputEmail[MAX_EMAIL_LENGTH];
             char inputPassword[MAX_PASSWORD_LENGTH];
             printf("\nEnter your email: ");
-            fgets(inputEmail, sizeof(inputEmail), stdin);
-            inputEmail[strcspn(inputEmail, "\n")] = '\0';
+            if(fgets(inputEmail, sizeof(inputEmail), stdin) == NULL){
+                printf("\nDEBUG: EOF detected during login. Exiting.\n");
+                break;
+            }
+
+            inputEmail[strcspn(inputEmail, "\r\n")] = '\0';
+            printf("DEBUG: Email read as: '[%s]'\n", inputEmail);
+
             if (strcmp(inputEmail, "0") == 0)
             {
                 printf("Program ended. CMS shutting down.\n");
@@ -90,9 +70,15 @@ int main(){
                 endProgram = 1;
                 break;
             }
-            printf("Enter your password: ");
-            fgets(inputPassword, sizeof(inputPassword), stdin);
-            inputPassword[strcspn(inputPassword, "\n")] = '\0';
+
+            printf("\nEnter your password: ");
+            if(fgets(inputPassword, sizeof(inputPassword), stdin) == NULL){
+                printf("\nDEBUG: EOF detected during login. Exiting.\n");
+                break;
+            }
+
+            inputPassword[strcspn(inputPassword, "\r\n")] = '\0';
+            printf("DEBUG: Password read as: '[%s]'\n", inputPassword);
             userType = check_login(&login_table, inputEmail, inputPassword);
         }
         

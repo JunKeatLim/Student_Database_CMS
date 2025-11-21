@@ -66,6 +66,7 @@ typedef struct StudentSortCache {
 // Initialization of data structures
 int init_student_table(StudentTable *student_table);
 
+int add_student_to_student_table(StudentTable *student_table, Student new_student);
 
 //Free allocated memory.
 void free_student_table(StudentTable *student_table);

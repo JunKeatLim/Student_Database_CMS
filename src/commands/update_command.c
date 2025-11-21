@@ -4,11 +4,12 @@
 #include <stdbool.h>
 #include <math.h>
 #include <ctype.h>
-#include "student_table.h"
-#include "hash_table.h"
+#include "models/student_table.h"
+#include "models/hash_table.h"
+#include "models/database_context.h"
 #include "utils.h"
 #include "constants.h"
-#include "database_context.h"
+
 
 
 // Update helper functions

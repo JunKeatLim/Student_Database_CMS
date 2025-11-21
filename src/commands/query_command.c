@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "student_table.h"
-#include "hash_table.h"
+#include "models/student_table.h"
+#include "models/hash_table.h"
 #include "utils.h"
 #include "constants.h"
 

@@ -2,15 +2,10 @@
 #define COMMANDS_H
 #include "login.h"
 #include <stdio.h>
-#include "database.h"
+#include "models/database_context.h"
 #include "errors.h"
 
 //#include "commands/undo_command.h"
-// Move these 2 structs somewhere else 
-
-
-
-
 
 typedef void (*CommandFunc)(const char *user_cmd, CLI_Context *cli_context);
 

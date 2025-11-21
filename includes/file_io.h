@@ -1,9 +1,12 @@
 #ifndef FILE_IO_H
 #define FILE_IO_H
 #include "login.h"
+#include "errors.h"
 
-#include "database.h"
-
+typedef struct DatabaseMetaData DatabaseMetaData;
+typedef struct Student Student;
+typedef struct StudentTable StudentTable;
+typedef struct Login Login;
 
 FILE* open_database_file();
 FILE* open_login_file();

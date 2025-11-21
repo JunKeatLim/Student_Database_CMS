@@ -2,7 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "file_io.h"
-#include "database.h"
+#include "models/student_table.h"
+#include "models/database_meta.h"
 #include <inttypes.h>
 #include "errors.h"
 #include "login.h"

@@ -2,10 +2,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "commands.h"
+#include <ctype.h>
+#include "commands/commands.h"
 #include "utils.h"
 #include "cli_tokenizer.h"
-#include <ctype.h>
 #include "commands/show/show_all_command.h"
 #include "commands/show/show_sort_command.h"
 #include "commands/show/show_statistics_command.h"
@@ -15,6 +15,9 @@
 #include "commands/delete_command.h"
 #include "commands/query_command.h"
 #include "commands/undo_command.h"
+#include "commands/open_command.h"
+#include "commands/save_command.h"
+#include "models/database_meta.h"
 #include "file_io.h"
 #include "cli_parser.h"
 
@@ -155,7 +158,6 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
 
 };
 
-
 void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
     (void)user_cmd;
     StatusCode status = execute_open_command(cli_context->student_table, cli_context->hash_table, cli_context->db_metadata);
@@ -201,7 +203,6 @@ void handle_delete_command(const char *user_cmd, CLI_Context *cli_context) {
         print_status_message(status, "Delete failed");
     }
 }
-
 
 void handle_insert_command(const char *user_cmd, CLI_Context *cli_context) {
 

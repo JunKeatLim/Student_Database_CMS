@@ -4,12 +4,11 @@
 #include <stdbool.h>
 #include <math.h>
 #include <ctype.h>
-#include "database.h"
+#include "errors.h"
+#include "models/student_table.h"
+#include "models/hash_table.h"
 #include "file_io.h"
 #include "utils.h"
-#include "constants.h"
-
-
 
 // Open helper functions
 static void load_students_from_file(FILE *database_file_ptr, StudentTable *student_table, HashTable *student_hash_table) {
@@ -48,51 +47,6 @@ static void load_students_from_file(FILE *database_file_ptr, StudentTable *stude
 }
 
 
-/*
-// Keep it here till the end.
-static void get_user_input(char *buffer, int length) {
-    
-    fgets(buffer, length, stdin);
-    buffer[strcspn(buffer, "\n")] = 0;
-}
-*/
-
-
-// contains the data structures for the database
-// This will be shifted someone where else. Probably to student_table.c 
-int add_student_to_student_table(StudentTable *student_table, Student new_student){
-
-    if (!student_table) return 1;
-
-    // Check for resize first
-    if (student_table->row_count >= student_table->capacity){
-
-        // Double the the capacity
-        int new_capacity = student_table->capacity * GROWTH_FACTOR;
-        Student *new_array = realloc(student_table->students, new_capacity * sizeof(Student));
-
-        if (!new_array){
-            perror("realloc failed for student array");
-            return 1; // Error
-        }
-
-        student_table->students = new_array;
-        student_table->capacity = new_capacity;
-    }
-
-    // Add student to student array in studenttable
-    student_table->students[student_table->row_count] = new_student;
-    student_table->row_count++;
-
-    return 0; // Success
-
-}
-
-
-
-// All DB Function wrappers are below
-
-
 StatusCode execute_open_command(StudentTable *student_table, HashTable *student_hash_table, DatabaseMetaData *db_metadata){
 
     FILE* database_file_ptr = open_database_file(); // Will make it dynamic in the future
@@ -123,11 +77,3 @@ StatusCode execute_open_command(StudentTable *student_table, HashTable *student_
     // printf("CMS: "COLOR_GREEN"The database file is successfully opened."COLOR_RESET"\n");
     return STATUS_OK;
 }
-
-StatusCode execute_save_command(StudentTable *student_table){
-
-    StatusCode status = save_file(student_table);
-    return status;
-}
-
-

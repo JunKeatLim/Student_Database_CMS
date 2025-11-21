@@ -4,11 +4,11 @@
 #include <stdbool.h>
 #include <math.h>
 #include <ctype.h>
-#include "student_table.h"
-#include "hash_table.h"
+#include "models/student_table.h"
+#include "models/hash_table.h"
+#include "models/database_context.h"
 #include "utils.h"
 #include "constants.h"
-#include "database_context.h"
 #include "commands/undo_command.h"
 
 // Put this somewhere else plz // COmplete this tomorrow first thing // This is a delete helper function
@@ -78,12 +78,15 @@ StatusCode execute_delete_command(CLI_Context *cli_context ,const char *student_
         return ERROR_STUDENT_NOT_FOUND;
     }
 
-    printf("CMS: Are you sure you want to delete record with ID=%s? Type \"Y\" to Confirm or type \"N\" to cancel.\n", student_ID);
-    char response[10];
-    if (!get_user_confirmation(response)){
+    if (cli_context->is_undoing_command == 0){
+        printf("CMS: Are you sure you want to delete record with ID=%s? Type \"Y\" to Confirm or type \"N\" to cancel.\n", student_ID);
+        char response[10];
+        if (!get_user_confirmation(response)){
         printf("CMS: "COLOR_YELLOW "Delete operation cancelled.\n" COLOR_RESET);
-        return STATUS_OK; // Success because user cancelled the delete operation.
+            return STATUS_OK; // Success because user cancelled the delete operation.
+        }
     }
+    
 
     Student deleted_student = cli_context->student_table->students[student_index];
 

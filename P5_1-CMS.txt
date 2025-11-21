@@ -6,3 +6,5 @@ ID	Name	Programme	Mark
 2500584	Lim Chee Long	Applied Computing	90.0
 2500585	John Doe	Applied Computing	70.0
 2500586	Dave	Applied AI	60.0
+2500722	Erfan	Applied Computing	75.0
+2500723	Nova	Applied Computing	90.0

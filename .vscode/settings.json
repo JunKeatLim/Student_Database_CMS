@@ -17,6 +17,10 @@
 		"student_table.h": "c",
 		"utils.h": "c",
 		"undo_command.h": "c",
-		"database_context.h": "c"
+		"database_context.h": "c",
+		"show_all_command.h": "c",
+		"ctype.h": "c",
+		"undostack.h": "c",
+		"delete_command.h": "c"
 	}
 }

@@ -1,12 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "student_table.h"
-#include "hash_table.h"
+#include "models/student_table.h"
+#include "models/hash_table.h"
+#include "models/database_context.h"
 #include "utils.h"
 #include "constants.h"
 #include "commands/undo_command.h"
-#include "database_context.h"
+
 
 
 

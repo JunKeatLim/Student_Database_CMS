@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hash_table.h"
+#include "models/hash_table.h"
 
 
 // Declare constants for hashmap use

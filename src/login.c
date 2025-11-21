@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "login.h"
-#include "commands.h"
+#include "commands/commands.h"
 
 int init_login_table(LoginTable *login_table){
 

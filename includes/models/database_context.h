@@ -2,15 +2,14 @@
 #define DATABASE_CONTEXT_COMMAND_H
 // #include "student_table.h"
 // #include "hash_table.h"
-#include "database.h"
 #include "commands/undo_command.h"
-
+#include "models/undostack.h"
 
 typedef struct StudentTable StudentTable;
 typedef struct HashTable HashTable;
 typedef struct DatabaseMetaData DatabaseMetaData;
 typedef struct StudentSortCache StudentSortCache;
-typedef struct UndoStack UndoStack;
+
 
 
 typedef struct CLI_Context {

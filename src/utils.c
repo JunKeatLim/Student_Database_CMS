@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "database.h"
 #include "constants.h"
+#include "models/student_table.h"
 
 // util functions
 
@@ -35,6 +35,34 @@ void print_declaration_of_non_plagiarism(void){
     );
 }
 
+
+void safe_read_command(char *buffer, size_t size){
+
+    if (fgets(buffer, size, stdin) == NULL){
+        if (feof(stdin)){
+            printf("\nCMS: EOF detected. Exiting gracefully.\n");
+            exit(0);
+        }
+        else{
+            perror("CMS: Error reading input");
+            clearerr(stdin);
+        }
+        buffer[0] = '\0';
+        return;
+    }
+
+    size_t len = strlen(buffer);
+    if (len == size - 1 && buffer[len-1] != '\n'){
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF);
+        printf("CMS: " COLOR_RED "Input too long (max %zu chars). Try again.\n" COLOR_RESET, size-1);
+        buffer[0] = '\0';
+        return;
+    }
+
+    buffer[strcspn(buffer, "\r\n")] = '\0';
+
+}
 
 
 void print_mark_info(const char* label, const Student *student, int count){
@@ -103,5 +131,38 @@ void print_status_message(StatusCode status, const char *context){
             break;
     }
     printf(COLOR_RESET);
+}
+
+
+bool is_student_table_null(const StudentTable *student_table){
+    
+    if (student_table == NULL){
+        return true;
+    }
+    return false;
+
+}
+
+bool is_hash_table_null(const HashTable *hash_table){
+    
+    if (hash_table == NULL){
+        return true;
+    }
+    return false;
+}
+
+bool is_student_table_empty(const StudentTable *student_table){
+    if(student_table->row_count == 0){
+        return true;
+    }
+    return false;
+}
+
+int compare_floats(const void *a, const void *b){
+    float fa = *(const float *)a;
+    float fb = *(const float *)b;
+    if (fa < fb) return -1;
+    if (fa > fb) return 1;
+    return 0;
 }
 

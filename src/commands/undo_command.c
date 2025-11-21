@@ -1,20 +1,30 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "student_table.h"
 #include "utils.h"
 #include "constants.h"
+#include "models/student_table.h"
+#include "models/undostack.h"
+#include "models/database_context.h"
 #include "commands/undo_command.h"
 #include "commands/insert_command.h"
 #include "commands/delete_command.h"
 #include "commands/update_command.h"
-#include "database_context.h"
+#include "commands/undo_command.h"
+
+
 
 
 void push_undo(UndoStack *stack, UndoEntry *entry){
-    if (stack->top >= MAX_UNDO - 1) {  // <- use ->
-        return;
+
+    if (stack->top >= MAX_UNDO - 1){
+        
+        for (int i = 0; i < MAX_UNDO - 1; i++){
+            stack->undo_entries[i] = stack->undo_entries[i + 1];
+        }
+        stack->top--;
     }
+
     stack->undo_entries[++stack->top] = *entry; // <- use ->
 }
 

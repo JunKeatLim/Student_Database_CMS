@@ -4,10 +4,10 @@
 #include <stdbool.h>
 #include <math.h>
 #include <ctype.h>
-#include "student_table.h"
-#include "hash_table.h"
+#include "models/student_table.h"
+#include "models/hash_table.h"
 #include "commands/show/show_summary_command.h"
-#include "commands.h"
+#include "commands/commands.h"
 #include "utils.h"
 #include "constants.h"
 
