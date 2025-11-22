@@ -42,7 +42,7 @@ static StatusCode calculate_highest_and_lowest_mark_of_students(StudentTable *st
     *high_idx = 0;
     *low_idx = 0;
 
-    for (int i = 0; i < student_table->row_count; i++){
+    for (int i = 1; i < student_table->row_count; i++){
 
         float current_mark = student_table->students[i].mark;
 
