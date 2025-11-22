@@ -135,10 +135,13 @@ StatusCode execute_advanced_statistics(StudentTable *student_table){
         // Switch to color
         printf("%s", bar_color);
 
+        // total students for histogram scaling
+        int total_student = student_table->row_count;
+
         // Draw Bar (Scaled to max 30 characters wide)
         int bar_length = 0;
         if (max_bin_count > 0) {
-            bar_length = (count * 30) / max_bin_count; 
+            bar_length = (count * 30) / total_student;
         }
         // If there is a count but bar is too small to see, show at least 1 char
         if (count > 0 && bar_length == 0) bar_length = 1;
