@@ -1,0 +1,3 @@
+Name	Email		Password	Status
+student	student	123	Student
+staff	staff	123	Staff

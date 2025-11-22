@@ -51,7 +51,6 @@ void perform_undo(CLI_Context *cli_context){
 
     switch (entry.command_type){
         case CMD_INSERT:
-            printf("Happening! UNDO FOR INSERT\n");
             execute_delete_command(cli_context, entry.new_value.ID);
             break;
         case CMD_UPDATE:
@@ -75,7 +74,6 @@ void perform_undo(CLI_Context *cli_context){
 
             break;
         case CMD_DELETE:
-            printf("Happening! UNDO FOR DELETE\n");
             execute_insert_command(cli_context, &entry.old_value);
             break;
     }
