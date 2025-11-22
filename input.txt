@@ -1,5 +1,13 @@
 jr@staff.com
 123
 OPEN
-SHOW ALL
-0
+INSERT id=1234567 name=test1 programme=tetda mark=23
+INSERT id=1234568 name=test2 programme=tetda mark=23
+INSERT id=1234569 name=test3 programme=tetda mark=23
+INSERT id=1234570 name=test4 programme=tetda mark=23
+INSERT id=1234571 name=test5 programme=tetda mark=23
+UNDO
+UNDO
+UNDO
+UNDO
+SAVE

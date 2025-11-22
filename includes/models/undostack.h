@@ -4,7 +4,7 @@
 
 
 
-#define MAX_UNDO 2
+#define MAX_UNDO 5
 
 
 typedef enum {

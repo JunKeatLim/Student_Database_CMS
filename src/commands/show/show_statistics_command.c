@@ -93,12 +93,13 @@ static StatusCode calculate_advanced_statistics(StudentTable *student_table, Stu
 StatusCode execute_advanced_statistics(StudentTable *student_table){
     StudentStatistics stats = {0};
     StatusCode status = calculate_advanced_statistics(student_table, &stats);
-    printf("Total number of students: %d\n", student_table->row_count);
     if (status != STATUS_OK){
         return status;
     }
-
+    
+    printf("\n");
     printf("\nCMS: "COLOR_GREEN "ADVANCED STATISTICS" COLOR_RESET "\n");
+    printf("Total number of students: %d\n", student_table->row_count);
     printf("Median mark: %.2f\n", stats.median_mark);
     printf("Variance: %.2f\n", stats.variance);
     printf("Standard deviation: %.2f\n", stats.standard_deviation);

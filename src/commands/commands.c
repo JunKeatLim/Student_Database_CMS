@@ -96,13 +96,11 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
         if (num_tokens > 2){
             if (num_tokens < 5){
                 print_status_message(ERROR_INVALID_FORMAT,"Expected: SHOW ALL SORT BY <FIELD> [ASC|DESC]\n");
-                printf("going wrong here!");
                 return;
             }
 
             if (strcasecmp(cli_tokens[2],"SORT") != 0 || strcasecmp(cli_tokens[3], "BY") != 0){
                 print_status_message(ERROR_INVALID_COMMAND, "Expected: SHOW ALL SORT BY <FIELD> [ASC|DESC]\n");
-                printf("going wrong here!222");
                 return;
             }
 
@@ -118,7 +116,6 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
         }
 
         if (field){
-                printf("Show all sorted executed!\n");
                 status = execute_show_all_sorted(cli_context->student_table,cli_context->sort_cache ,field, order);
         }
         else{
@@ -132,9 +129,9 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
             print_status_message(ERROR_INVALID_COMMAND, "Unexpected extra input.\n");
             return;
         }
-        printf("Executing summary");
-
         status = execute_show_student_summary(cli_context->student_table);
+
+        printf("\n");
     }
 
     else if (strcasecmp(cli_tokens[1], "STATISTICS") == 0){
@@ -142,9 +139,9 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
             print_status_message(ERROR_INVALID_COMMAND, "Unexpected extra input.\n");
             return;
         }
-        printf("Executing stats");
-
         status = execute_advanced_statistics(cli_context->student_table);
+
+        printf("\n");
     }
 
     else{
@@ -387,12 +384,16 @@ void open_login_database(LoginTable *login_table)
 
     if (!login_file_ptr)
     {
-        printf("CMS: "COLOR_RED "Failed" COLOR_RESET "to open login file\n");
+        //printf("CMS: "COLOR_RED "Failed" COLOR_RESET "to open login file\n");
+        print_status_message(ERROR_FILE_NOT_FOUND, "login file");
+        return;
     }
 
     if(init_login_table(login_table))
     {
-        perror("Error: failed to initialize login table\n");
+        //perror("Error: failed to initialize login table\n");
+        print_status_message(ERROR_MALLOC_FAILED, "Failed to initialize login table");
+        return;
     }
 
     Login temp_login;
@@ -401,7 +402,9 @@ void open_login_database(LoginTable *login_table)
     {
         if (add_login_to_login_table(login_table, temp_login) != 0)
         {
-            printf("CMS: Failed to add login - error.\n");
+            //printf("CMS: Failed to add login - error.\n");
+            print_status_message(ERROR_MALLOC_FAILED, "Failed to add login");
+            continue;
         }
     }
     fclose(login_file_ptr );

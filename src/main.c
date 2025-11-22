@@ -60,7 +60,7 @@ int main(){
             }
 
             inputEmail[strcspn(inputEmail, "\r\n")] = '\0';
-            printf("DEBUG: Email read as: '[%s]'\n", inputEmail);
+            //printf("DEBUG: Email read as: '[%s]'\n", inputEmail);
 
             if (strcmp(inputEmail, "0") == 0)
             {
@@ -78,7 +78,7 @@ int main(){
             }
 
             inputPassword[strcspn(inputPassword, "\r\n")] = '\0';
-            printf("DEBUG: Password read as: '[%s]'\n", inputPassword);
+            //printf("DEBUG: Password read as: '[%s]'\n", inputPassword);
             userType = check_login(&login_table, inputEmail, inputPassword);
         }
         

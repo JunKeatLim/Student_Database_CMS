@@ -42,8 +42,7 @@ static void load_students_from_file(FILE *database_file_ptr, StudentTable *stude
         valid_count++;
     }
 
-    printf("CMS: " COLOR_GREEN "%d valid records loaded" COLOR_RESET ", %d invalid record(s) skipped.\n",
-           valid_count, invalid_count);
+    printf("CMS: " COLOR_GREEN "%d valid records loaded" COLOR_RESET ", %d invalid record(s) skipped.\n",valid_count, invalid_count);
 }
 
 
@@ -52,7 +51,7 @@ StatusCode execute_open_command(StudentTable *student_table, HashTable *student_
     FILE* database_file_ptr = open_database_file(); // Will make it dynamic in the future
 
     if (!database_file_ptr){
-        // printf("CMS: "COLOR_RED "Failed" COLOR_RESET "to open database file\n");
+        print_status_message(ERROR_FILE_NOT_FOUND, "database file");
         return ERROR_FILE_NOT_FOUND;
     }
 
@@ -60,12 +59,12 @@ StatusCode execute_open_command(StudentTable *student_table, HashTable *student_
             
     // At this piece of code , we will initialize all the datastructures since we opened the file
     if (init_student_table(student_table)){
-        perror("Error: failed to initialize student table\n");
+        print_status_message(ERROR_MALLOC_FAILED, "Failed to initialize student table");
         fclose(database_file_ptr);
         return ERROR_MALLOC_FAILED;
     }
     if (init_hash_table(student_hash_table)){
-        perror("Error: Failed to initialize student hashtable.\n");
+        print_status_message(ERROR_MALLOC_FAILED, "Failed to initialize student hash table");
         fclose(database_file_ptr);
         return ERROR_MALLOC_FAILED;
     }

@@ -8,3 +8,6 @@ ID	Name	Programme	Mark
 2500586	Dave	Applied AI	60.0
 2500722	Erfan	Applied Computing	75.0
 2500723	Nova	Applied Computing	90.0
+1234567	test1	tetda	23.0
+1234568	test2	tetda	23.0
+1234569	test3	tetda	23.0

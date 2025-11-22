@@ -88,7 +88,6 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
 
         // Using cache sorted array!
         // Make for insert , delete and update i must update the sort cache isvalid flag      
-        printf("is this happening rn?\n"); 
         for (int i = 0; i < student_sort_cache->num_students; i++){
             Student *student = student_sort_cache->sorted_students[i];
             printf("%s %s %s %.2f\n", student->ID, student->name, student->programme, student->mark);
@@ -131,10 +130,21 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
 
     qsort(student_sort_cache->sorted_students, student_sort_cache->num_students, sizeof(Student *), cmp_func);
     student_sort_cache->is_valid = 1;
+    printf("\n");
+    printf("CMS: "COLOR_GREEN "SHOW ALL SORTED SUCCESS" COLOR_RESET "\n");
+    printf("Sorted by %s in %s order:\n", field, order);
+    printf("\n");
+    printf("%-10s %-20s %-25s %-5s\n",
+            "ID",
+            "Student Name", 
+            "Programme", 
+            "Mark");
+    printf("-----------------------------------------------------------\n");
     for(int i = 0; i < student_table->row_count; i++){
         Student *student = student_sort_cache->sorted_students[i];
-        printf("%s %s %s %.2f\n" ,student->ID, student->name, student->programme, student->mark);
+        printf("%-10s %-20s %-25s %-5.2f\n" ,student->ID, student->name, student->programme, student->mark);
     }
+    printf("\n");
     return STATUS_OK;
 
 }

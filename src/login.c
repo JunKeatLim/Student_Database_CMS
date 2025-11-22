@@ -67,24 +67,36 @@ char *check_login(LoginTable *login_table, char *inputEmail, char *inputPassword
         if(strcmp(login_table->login[index].password, inputPassword) == 0)
         {
             printf("\nWelcome %s!\n", login_table->login[index].name);
+            printf("\n");
             if (strncmp(login_table->login[index].userType, "Staff", 5) == 0)
             {
                 printf("As staff, you will have access to the following commands\n");
-                printf("1) SHOW\n");
-                printf("2) OPEN\n");
-                printf("3) SAVE\n");
-                printf("4) UPDATE\n");
-                printf("5) INSERT\n");
-                printf("6) DELETE\n");
-                printf("7) QUERY\n");
+                printf("    %-15s -> %s\n", "OPEN", "Open/Load database file");
+                printf("    %-15s -> %s\n", "SAVE", "Save changes to file");
+                printf("    %-15s -> %s\n", "SHOW ALL", "Display all records (supports SORT BY)");
+                printf("    %-15s -> %s\n", "SHOW SUMMARY", "Show basic summary statistics");
+                printf("    %-15s -> %s\n", "SHOW STATISTICS", "Show advanced statistics (Median/Var/SD/Histogram)");
+                printf("    %-15s -> %s\n", "INSERT", "Add new record");
+                printf("    %-15s -> %s\n", "QUERY", "Search for a specific record by ID");
+                printf("    %-15s -> %s\n", "UPDATE", "Modify an existing record");
+                printf("    %-15s -> %s\n", "DELETE", "Delete a record");
+                printf("    %-15s -> %s\n", "UNDO", "Undo the last INSERT/UPDATE/DELETE");
+                printf("    %-15s -> %s\n", "LOGOUT", "Logout of current account");
+                printf("    %-15s -> %s\n", "0", "Exit program");
+                printf("\n");
                 return login_table->login[index].userType;
             }
             else
             {
                 printf("As a student, you will only be able to use the following commands\n");
-                printf("1) SHOW\n");
-                printf("2) OPEN\n");
-                printf("3) QUERY\n");
+                printf("    %-15s -> %s\n", "OPEN", "Open/Load database file");
+                printf("    %-15s -> %s\n", "SHOW ALL", "Display all records");
+                printf("    %-15s -> %s\n", "SHOW SUMMARY", "Show basic summary statistics");
+                printf("    %-15s -> %s\n", "SHOW STATISTICS", "Show advanced statistics (Median/Var/SD/Histogram)");
+                printf("    %-15s -> %s\n", "QUERY", "Search for a specific record by ID");
+                printf("    %-15s -> %s\n", "LOGOUT", "Logout of current account");
+                printf("    %-15s -> %s\n", "0", "Exit program");
+                printf("\n");
                 return login_table->login[index].userType;
             }
         }
