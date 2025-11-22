@@ -1,3 +1,14 @@
+/** 
+ * @file open_command.c
+ * @brief Implements the OPEN command to load student records from a database file.
+ *
+ * This module provides functionality to open a database file, read its metadata,
+ * and load student records into the in-memory data structures: StudentTable and HashTable.
+ * It handles file I/O errors and validates student data before insertion.
+ *
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

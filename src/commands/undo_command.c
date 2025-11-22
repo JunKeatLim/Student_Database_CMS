@@ -1,3 +1,14 @@
+/**
+ * @file undo_command.c
+ * @brief Implementation of the UNDO command for the CLI-based student management system.
+ *
+ * This file contains the logic to revert the last operation performed on the student database,
+ * including INSERT, DELETE, and UPDATE commands. It utilizes an undo stack to keep track of
+ * previous states and allows users to undo their last action.
+ *
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

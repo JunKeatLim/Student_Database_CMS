@@ -1,3 +1,9 @@
+/**
+ * @file student_table.c
+ * @brief Implementation of dynamic array management for Student records.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

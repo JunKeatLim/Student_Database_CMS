@@ -1,3 +1,9 @@
+/**
+ * @file query_command.c
+ * @brief Implementation of the QUERY command logic.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,3 +1,9 @@
+/**
+ * @file show_all_command.c
+ * @brief Implementation of the SHOW ALL command logic.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +16,12 @@
 #include "constants.h"
 
 
-
+/**
+ * @brief Internal Helper: Formats and prints the entire student table.
+ * * Handles empty table cases and formatting alignment for columns.
+ * * @param student_table Pointer to the student data.
+ * @return STATUS_OK on success.
+ */
 static StatusCode display_all_students(StudentTable *student_table)
 {
 

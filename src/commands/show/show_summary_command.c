@@ -1,3 +1,9 @@
+/**
+ * @file show_summary_command.c
+ * @brief Implementation of summary calculations.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,7 +17,12 @@
 #include "utils.h"
 #include "constants.h"
 
-
+/**
+ * @brief Internal Helper: Calculates the arithmetic mean of all marks.
+ * * @param student_table The source data.
+ * @param average Pointer to float to store the result.
+ * @return STATUS_OK.
+ */
 static StatusCode calculate_average_marks_of_students(StudentTable *student_table, float *average){
     
     float total_marks = 0.0f;
@@ -29,7 +40,15 @@ static StatusCode calculate_average_marks_of_students(StudentTable *student_tabl
     return STATUS_OK;
 }
 
-
+/**
+ * @brief Internal Helper: Identifies Highest and Lowest scores.
+ * * Also counts how many students share these top/bottom scores.
+ * * @param student_table The source data.
+ * @param high_idx Pointer to store the index of the highest student.
+ * @param low_idx Pointer to store the index of the lowest student.
+ * @param student_summary Pointer to the summary struct to update counts.
+ * @return STATUS_OK.
+ */
 static StatusCode calculate_highest_and_lowest_mark_of_students(StudentTable *student_table, int *high_idx, int *low_idx, StudentSummary *student_summary){
 
 
@@ -74,6 +93,13 @@ static StatusCode calculate_highest_and_lowest_mark_of_students(StudentTable *st
 }
 
 
+/**
+ * @brief Internal Helper: Orchestrates the calculation of all summary data.
+ * * Calls the average and min/max helpers and populates the StudentSummary struct.
+ * * @param student_table The source data.
+ * @param student_summary The struct to populate.
+ * @return STATUS_OK on success.
+ */
 static StatusCode show_student_summary(StudentTable *student_table, StudentSummary *student_summary){
 
     if (student_table == NULL || student_summary == NULL){

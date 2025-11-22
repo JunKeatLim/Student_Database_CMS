@@ -1,3 +1,9 @@
+/**
+ * @file show_sort_command.c
+ * @brief Implementation of sorting logic and comparator functions.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,47 +16,61 @@
 #include "utils.h"
 #include "constants.h"
 
-
+// -- Comparator Functions for qsort --
+/** @brief Compare two Student pointers by ID (Ascending). */
 int cmp_id_asc(const void *a, const void *b) {
     Student *s1 = *(Student **)a;
     Student *s2 = *(Student **)b;
     return strcasecmp(s1->ID, s2->ID);
 }
 
+/** @brief Compare two Student pointers by ID (Descending). */
 int cmp_id_desc(const void *a, const void *b) {
     return -cmp_id_asc(a, b);
 }
 
+/** @brief Compare two Student pointers by Name (Ascending). */
 int cmp_name_asc(const void *a, const void *b) {
     Student *s1 = *(Student **)a;
     Student *s2 = *(Student **)b;
     return strcasecmp(s1->name, s2->name);
 }
 
+/** @brief Compare two Student pointers by Name (Descending). */
 int cmp_name_desc(const void *a, const void *b) {
     return -cmp_name_asc(a, b);
 }
 
+/** @brief Compare two Student pointers by Programme (Ascending). */
 int cmp_programme_asc(const void *a, const void *b) {
     Student *s1 = *(Student **)a;
     Student *s2 = *(Student **)b;
     return strcasecmp(s1->programme, s2->programme);
 }
 
+/** @brief Compare two Student pointers by Programme (Descending). */
 int cmp_programme_desc(const void *a, const void *b) {
     return -cmp_programme_asc(a, b);
 }
 
+/** @brief Compare two Student pointers by Mark (Ascending). */
 int cmp_mark_asc(const void *a, const void *b) {
     Student *s1 = *(Student **)a;
     Student *s2 = *(Student **)b;
     return (s1->mark > s2->mark) - (s1->mark < s2->mark);
 }
-
+/** @brief Compare two Student pointers by Mark (Descending). */
 int cmp_mark_desc(const void *a, const void *b) {
     return -cmp_mark_asc(a, b);
 }
 
+
+/**
+ * @brief Internal Helper: Checks if the provided field name is valid.
+ * * Case-insensitive check against allowed fields: ID, NAME, PROGRAMME, MARK.
+ * * @param field The string to check.
+ * @return 1 if invalid (not found), 0 if valid.
+ */
 static int is_valid_field(const char *field){
     const char *valid_fields[] = {
         "ID",

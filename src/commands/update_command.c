@@ -1,3 +1,11 @@
+/**
+ * @file update_command.c
+ * @brief Implementation of the UPDATE command logic.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ * * Contains the logic for validating update parameters, applying changes to 
+ * student records, and managing the undo history for those updates.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,7 +24,14 @@
 
 
 
-
+/**
+ * @brief Internal Helper: Validates the fields provided for an update.
+ * * Checks strict business rules:
+ * * - Marks must be between 0.0 and 100.0.
+ * * - Names cannot be empty strings.
+ * * @param params Pointer to the struct containing the potential new values.
+ * @return true if all validations pass, false otherwise.
+ */
 static bool validate_update_params(const UpdateStudentParams *params){
 
     if (params->update_mark_flag && (params->mark < 0.0 || params->mark > 100.0)){
@@ -36,7 +51,13 @@ static bool validate_update_params(const UpdateStudentParams *params){
 
 }
 
-
+/**
+ * @brief Internal Helper: Applies specific field updates to a Student record.
+ * * Only updates fields where the corresponding flag in `update_params` is set.
+ * * Uses `strncpy` for safe string copying to prevent buffer overflows.
+ * * @param student Pointer to the Student record to modify.
+ * @param update_params Pointer to the struct containing new values and flags.
+ */
 static void apply_student_updates(Student *student, UpdateStudentParams *update_params){
 
     if (update_params->update_name_flag) {

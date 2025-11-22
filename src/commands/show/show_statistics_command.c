@@ -1,3 +1,9 @@
+/**
+ * @file show_statistics_command.c
+ * @brief Implementation of statistical calculations and visualization.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +16,15 @@
 #include "utils.h"
 #include "constants.h"
 
-
+/**
+ * @brief Internal Helper: Performs the mathematical calculations for statistics.
+ * * 1. Iterates once to calculate Sum and build Histogram buckets.
+ * * 2. Calculates Mean and Variance.
+ * * 3. Copies marks to a temporary array and sorts it to find Median.
+ * * @param student_table The source data.
+ * @param stats Pointer to the stats struct to populate.
+ * @return STATUS_OK on success, or memory/data errors.
+ */
 static StatusCode calculate_advanced_statistics(StudentTable *student_table, StudentStatistics *stats){
 
     int n = student_table->row_count;

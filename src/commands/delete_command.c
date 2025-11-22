@@ -1,3 +1,11 @@
+/**
+ * @file delete_command.c
+ * @brief Implementation of the DELETE command logic.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ * * Contains the logic for deleting students, including the "Swap-and-Pop"
+ * optimization for O(1) removal from the dynamic array.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,7 +19,12 @@
 #include "constants.h"
 #include "commands/undo_command.h"
 
-// Put this somewhere else plz // COmplete this tomorrow first thing // This is a delete helper function
+/**
+ * @brief Internal Helper: Gets user confirmation (Y/N) from stdin.
+ * * Handles newline stripping and case-insensitivity.
+ * * @param response Buffer to store the user's input string.
+ * @return true if user confirmed ('Y'), false otherwise.
+ */
 static bool get_user_confirmation(char *response){
 
     if (fgets(response,sizeof(response),stdin) == NULL){
@@ -34,6 +47,16 @@ static bool get_user_confirmation(char *response){
 
 }
 
+/**
+ * @brief Internal Helper: Optimized "Swap and Pop" deletion.
+ * * Instead of shifting all elements after the deleted index (O(N)),
+ * * this function overwrites the deleted student with the LAST student
+ * * in the array (O(1)). It then updates the Hash Table to point the
+ * * moved student to their new index.
+ * * @param student_table Pointer to student table.
+ * @param student_hash_table Pointer to hash table.
+ * @param student_index The array index of the student being deleted.
+ */
 static void shift_student_and_update_index(StudentTable *student_table, HashTable *student_hash_table, int student_index){
 
     int last_index = student_table->row_count-1;
@@ -45,7 +68,16 @@ static void shift_student_and_update_index(StudentTable *student_table, HashTabl
 
 }
 
-
+/**
+ * @brief Internal Helper: Core deletion logic.
+ * * Handles the structural removal of the student from both the array
+ * * (via shift/update) and the hash table. Decrements row count.
+ * * @param student_table Pointer to student table.
+ * @param student_hash_table Pointer to hash table.
+ * @param student_ID ID of student to remove.
+ * @param student_index Index of student to remove.
+ * @return STATUS_OK on success.
+ */
 static StatusCode delete_student_record(StudentTable *student_table, HashTable *student_hash_table, const char *student_ID, int student_index){
 
 
