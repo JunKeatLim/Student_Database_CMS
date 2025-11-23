@@ -170,8 +170,10 @@ StatusCode parse_kv_args(const char *raw_args, ParsedArgs *out_args, char *error
                 if (error_msg) {
                     snprintf(error_msg, 256, "Name too long. Maximum length is %d characters (Got %zu).", MAX_NAME_LENGTH - 1, strlen(value));
                 }
-        return ERROR_INVALID_FORMAT;
+            return ERROR_INVALID_FORMAT;
             }
+            strncpy(out_args->name, value, MAX_NAME_LENGTH - 1);
+            out_args->fields_present_flags |= FIELD_NAME;
         }
         else if (strings_equal_ci(key, "Programme")) {
             strncpy(out_args->programme, value, MAX_PROGRAMME_LENGTH - 1);
