@@ -1,3 +1,10 @@
+/**
+ * @file utils.c
+ * @brief Implementation of utility functions.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
+
 #include "utils.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,7 +42,10 @@ void print_declaration_of_non_plagiarism(void){
     );
 }
 
-
+/**
+ * @brief Safely reads a line of input from stdin.
+ * Removes trailing newlines and handles buffer overflows by clearing the input buffer.
+ */
 void safe_read_command(char *buffer, size_t size){
 
     if (fgets(buffer, size, stdin) == NULL){
@@ -65,6 +75,12 @@ void safe_read_command(char *buffer, size_t size){
 }
 
 
+/**
+ * @brief Prints student information in a formatted manner.
+ * @param label A label to prefix the output (e.g., "Highest Mark").
+ * @param student Pointer to the Student whose info is to be printed.
+ * @param count Number of students sharing this mark (for ties).
+ */
 void print_mark_info(const char* label, const Student *student, int count){
     printf("%s %d\n",label, count);
     if (count == 1) {
@@ -75,6 +91,11 @@ void print_mark_info(const char* label, const Student *student, int count){
 
 }
 
+/**
+ * @brief Prints a status message based on the StatusCode.
+ * @param status The StatusCode to interpret.
+ * @param context Additional context for the message (e.g., filename).
+ */
 void print_status_message(StatusCode status, const char *context){
     switch (status) {
         case STATUS_OK:
@@ -134,6 +155,12 @@ void print_status_message(StatusCode status, const char *context){
 }
 
 
+/**
+ * @brief Compares two strings in a case-insensitive manner.
+ * @param a First string.
+ * @param b Second string.
+ * @return true if equal (ignoring case), false otherwise.
+ */
 bool is_student_table_null(const StudentTable *student_table){
     
     if (student_table == NULL){
@@ -143,6 +170,11 @@ bool is_student_table_null(const StudentTable *student_table){
 
 }
 
+/**
+ * @brief Checks if the hash table is NULL.
+ * @param hash_table Pointer to the HashTable.
+ * @return true if NULL, false otherwise.
+ */
 bool is_hash_table_null(const HashTable *hash_table){
     
     if (hash_table == NULL){
@@ -151,6 +183,11 @@ bool is_hash_table_null(const HashTable *hash_table){
     return false;
 }
 
+/**
+ * @brief Checks if the student table is empty (zero records).
+ * @param student_table Pointer to the StudentTable.
+ * @return true if empty, false otherwise.
+ */
 bool is_student_table_empty(const StudentTable *student_table){
     if(student_table->row_count == 0){
         return true;
@@ -158,6 +195,12 @@ bool is_student_table_empty(const StudentTable *student_table){
     return false;
 }
 
+/**
+ * @brief Compares two floating-point numbers.
+ * @param a Pointer to the first float.
+ * @param b Pointer to the second float.
+ * @return Negative value if a < b, zero if a == b, positive if a > b.
+ */
 int compare_floats(const void *a, const void *b){
     float fa = *(const float *)a;
     float fb = *(const float *)b;

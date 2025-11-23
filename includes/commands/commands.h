@@ -5,7 +5,15 @@
 #include "models/database_context.h"
 #include "errors.h"
 
-//#include "commands/undo_command.h"
+/**
+ * @file commands.h
+ * @brief Central command dispatching registry.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ * * This file defines the structure for command mapping and the main parser logic.
+ * It routes user input strings to specific command handler functions based on
+ * the command name and user permission levels (Staff vs Student).
+ */
 
 typedef void (*CommandFunc)(const char *user_cmd, CLI_Context *cli_context);
 
@@ -16,7 +24,6 @@ typedef struct CommandEntry {
 } CommandEntry;
 
  // Function pointer!
-
 
 extern CommandEntry commands[];
 

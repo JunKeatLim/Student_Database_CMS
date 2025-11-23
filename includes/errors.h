@@ -1,6 +1,17 @@
+/**
+ * @file errors.h
+ * @brief Central error code definitions.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ * * Enumerates all possible return statuses for the application,
+ * covering File I/O, Logic, Parsing, and System errors.
+ */
 #ifndef ERRORS_H
 #define ERRORS_H
 
+/**
+ * @brief Status codes for various operations.
+ */
 typedef enum {
     STATUS_OK = 0,               // Success
 

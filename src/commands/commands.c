@@ -1,3 +1,10 @@
+/**
+ * @file commands.c
+ * @brief Implementation of the command dispatch system.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,7 +37,16 @@
 #define ALL_FIELDS  (FOUND_ID | FOUND_NAME | FOUND_PROG | FOUND_MARK | FOUND_HOURS)
 
 
-// Command parsers
+
+/**
+ * @brief Parses raw user input and routes it to the appropriate handler.
+ * * This function tokenizes the input string to find the command keyword (e.g., "INSERT").
+ * It checks the `commands` array to find a match and verifies if the `userType`
+ * has permission to execute that command.
+ * * @param cmd The raw command string entered by the user.
+ * @param userType The role of the current user ("Staff" or "Student").
+ * @param cli_context The application context containing database pointers.
+ */
 void command_parser(const char *cmd, const char *userType, CLI_Context *cli_context){
 
     if (!cmd || strlen(cmd) == 0) return;
@@ -66,7 +82,12 @@ void command_parser(const char *cmd, const char *userType, CLI_Context *cli_cont
     printf("CMS: Unknown command: %s\n",cmd);
 }
 
-// This will handle SORT commands as well.
+/**
+ * @brief Handles the SHOW command and its subcommands.
+ * * Routes to SHOW ALL, SHOW SUMMARY, or SHOW STATISTICS based on user input.
+ * * @param user_cmd The full user command string.
+ * @param cli_context The application context containing database pointers.
+ */
 void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
     if (cli_context->is_database_open == 0){
         print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
@@ -155,6 +176,11 @@ void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
 
 };
 
+/**
+ * @brief Handles the OPEN command to load a database file.
+ * * @param user_cmd The full user command string.
+ * @param cli_context The application context containing database pointers.
+ */
 void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
     (void)user_cmd;
     StatusCode status = execute_open_command(cli_context->student_table, cli_context->hash_table, cli_context->db_metadata);
@@ -168,6 +194,11 @@ void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
     }
 };
 
+/**
+ * @brief Handles the SAVE command to write the database to file.
+ * * @param user_cmd The full user command string.
+ * @param cli_context The application context containing database pointers.
+ */
 void handle_delete_command(const char *user_cmd, CLI_Context *cli_context) {
     if (cli_context->is_database_open == 0) {
         print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
@@ -201,6 +232,11 @@ void handle_delete_command(const char *user_cmd, CLI_Context *cli_context) {
     }
 }
 
+/**
+ * @brief Handles the INSERT command to add a new student record.
+ * * @param user_cmd The full user command string.
+ * @param cli_context The application context containing database pointers.
+ */
 void handle_insert_command(const char *user_cmd, CLI_Context *cli_context) {
 
     if (cli_context->is_database_open == 0) {
@@ -240,6 +276,11 @@ void handle_insert_command(const char *user_cmd, CLI_Context *cli_context) {
     }
 }
 
+/**
+ * @brief Handles the UPDATE command to modify an existing student record.
+ * * @param user_cmd The full user command string.
+ * @param cli_context The application context containing database pointers.
+ */
 void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
     if (cli_context->is_database_open == 0) {
         print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
@@ -250,7 +291,6 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
 
     // Parse and Validate (Checks for "Mark=abc" or "Mark=-5")
     // skip 7 characters for "UPDATE "
-    // reason: we only want the key-value pairs hence we skip the 7 chars
     StatusCode parse_status = parse_kv_args(user_cmd + 7, &args, error_message);
     
     if (parse_status != STATUS_OK) {
@@ -304,7 +344,11 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
     }
 }
 
-
+/**
+ * @brief Handles the QUERY command to search for student records.
+ * * @param user_cmd The full user command string.
+ * @param cli_context The application context containing database pointers.
+ */
 void handle_query_command(const char *user_cmd, CLI_Context *cli_context){
 
     if (cli_context->is_database_open == 0){
@@ -341,6 +385,11 @@ void handle_query_command(const char *user_cmd, CLI_Context *cli_context){
     }
 }
 
+/**
+ * @brief Handles the SAVE command to write the database to file.
+ * * @param user_cmd The full user command string.
+ * @param cli_context The application context containing database pointers.
+ */
 void handle_save_command(const char *user_cmd,CLI_Context *cli_context){
 
     (void)user_cmd;
@@ -356,12 +405,21 @@ void handle_save_command(const char *user_cmd,CLI_Context *cli_context){
     }
 };
 
+/**
+ * @brief Handles the UNDO command to revert the last operation.
+ * * @param user_cmd The full user command string.
+ * @param cli_context The application context containing database pointers.
+ */
 void handle_undo_command(const char *user_cmd, CLI_Context *cli_context){
     (void)user_cmd;
     perform_undo(cli_context);
 
 }
 
+/**
+ * @brief Registry of available commands.
+ * Maps command strings to their handler functions and required permission levels.
+ */
 CommandEntry commands[] = {
 
     {.name="SHOW", .permissionLevel="Student", .func=handle_show_command},
@@ -378,6 +436,10 @@ CommandEntry commands[] = {
 
 #include "login.h"
 
+/**
+ * @brief Opens the login database file and loads login data into the login table.
+ * * @param login_table Pointer to the login table structure.
+ */
 void open_login_database(LoginTable *login_table)
 {
     FILE* login_file_ptr = open_login_file();

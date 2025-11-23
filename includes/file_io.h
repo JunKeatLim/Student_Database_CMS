@@ -1,3 +1,12 @@
+/**
+ * @file file_io.h
+ * @brief Low-level file input/output operations.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ * * Handles direct interaction with the physical `P5_1-CMS.txt` and login files.
+ * Includes reading metadata, parsing tab-separated values, and saving data.
+ */
+
 #ifndef FILE_IO_H
 #define FILE_IO_H
 #include "login.h"

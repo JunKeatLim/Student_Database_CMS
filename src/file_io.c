@@ -1,3 +1,10 @@
+/**
+ * @file file_io.c
+ * @brief Implementation of file I/O operations.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +29,10 @@ FILE* open_database_file(){
     return fp;
 }
 
+/**
+ * @brief Reads the header metadata from the database file.
+ * Extracts "Database Name" and "Authors" information.
+ */
 void file_io_read_CMS_metadata(DatabaseMetaData *db_metadata, FILE *db_file){
 
     //FILE *fp;
@@ -51,6 +62,14 @@ void file_io_read_CMS_metadata(DatabaseMetaData *db_metadata, FILE *db_file){
     
 }
 
+/**
+ * @brief Reads a single student record from the open file stream.
+ * * Expects a tab-separated format: ID\tName\tProgramme\tMark.
+ * performs basic validation on the read data (e.g., mark range 0-100).
+ * * @param student Pointer to the student struct to populate.
+ * @param db_file The open file pointer.
+ * @return 0 on success, 1 on EOF or parsing error.
+ */
 int file_io_read_CMS_data(Student *student, FILE *db_file) {
     if (!student || !db_file) {
         printf("CMS: Invalid parameters passed to file_io_read_CMS_data.\n");
@@ -91,6 +110,11 @@ int file_io_read_CMS_data(Student *student, FILE *db_file) {
 
     return 0;
 }
+
+/**
+ * @brief Overwrites the database file with the current in-memory data.
+ * Writes the header followed by all student records in tab-separated format.
+ */
 StatusCode save_file (StudentTable *table)
 {
     FILE *fp = fopen(TXT_FILE_DATABASE, "w");
@@ -137,7 +161,10 @@ StatusCode save_file (StudentTable *table)
 }
 
 
-
+/**
+ * @brief Opens the login database file and returns the file pointer.
+ * * @return FILE pointer to the opened login file, or NULL on failure.
+ */
 FILE* open_login_file(){
     // FYI , make this dynamic in the future
     // Basically put in a parameter for what file to open to prevent hardcoding
@@ -150,6 +177,13 @@ FILE* open_login_file(){
     return fp;
 }
 
+/**
+ * @brief Reads a single login record from the open file stream.
+ * * Expects a tab-separated format: Name\tEmail\tPassword\tUserType.
+ * * @param login Pointer to the login struct to populate.
+ * @param login_file The open file pointer.
+ * @return 0 on success, 1 on EOF or parsing error.
+ */
 int file_io_read_login_data(Login *login, FILE *login_file){
     //FILE *fp;
     
@@ -165,10 +199,7 @@ int file_io_read_login_data(Login *login, FILE *login_file){
         login->email, 
         login->password, 
         login->userType) != 4){
-        printf("Error hehe\n");
         return 1;
     }
-
-    //printf("%s %s %s %s\n", login->name, login->email, login->password, login->userType);
     return 0; // success
 }

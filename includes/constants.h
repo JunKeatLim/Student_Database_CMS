@@ -1,3 +1,11 @@
+/**
+ * @file constants.h
+ * @brief Global configuration constants.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ * * Defines magic numbers, file names, buffer sizes, and ANSI color codes.
+ */
+
 #ifndef CONSTANTS_H
 #define CONSTANTS_H
 

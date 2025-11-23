@@ -1,8 +1,16 @@
+/**
+ * @file cli_parser.c
+ * @brief Implementation of the Key-Value argument parser.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include "cli_parser.h"
+
 
 // Case-Insensitive String Compare (e.g., "mark" == "Mark")
 static int strings_equal_ci(const char *a, const char *b) {
@@ -13,24 +21,53 @@ static int strings_equal_ci(const char *a, const char *b) {
     return *a == *b;
 }
 
-// Case-Insensitive Prefix Check
-static int starts_with_ci(const char *str, const char *prefix) {
-    while (*prefix) {
-        if (tolower((unsigned char)*str) != tolower((unsigned char)*prefix)) return 0;
-        str++; prefix++;
+// Helper to Check if a string starts with "KEY" followed by optional spaces and "="
+// Example: matches "Name=" AND "Name ="
+static int check_key_pattern(const char *str, const char *key) {
+    // Match the key case-insensitively
+    while (*key) {
+        if (tolower((unsigned char)*str) != tolower((unsigned char)*key)) return 0;
+        str++; key++;
     }
-    return 1;
+    
+    // Skip any spaces between the key and the '='
+    while (*str && isspace((unsigned char)*str)) str++;
+    
+    // The next character MUST be an '='
+    return *str == '=';
 }
+
 
 // Helper to identify keys
 static int is_next_token_a_key(const char *str) {
     if (!str) return 0;
-    if (starts_with_ci(str, "ID=")) return 1;
-    if (starts_with_ci(str, "Name=")) return 1;
-    if (starts_with_ci(str, "Programme=")) return 1;
-    if (starts_with_ci(str, "Mark=")) return 1;
+    if (check_key_pattern(str, "ID")) return 1;
+    if (check_key_pattern(str, "Name")) return 1;
+    if (check_key_pattern(str, "Programme")) return 1;
+    if (check_key_pattern(str, "Mark")) return 1;
     return 0;
 }
+
+// Helper to trim trailing whitespace from a string in-place
+static void trim_trailing_space(char *str) {
+    if (!str) return;
+    size_t len = strlen(str);
+    while (len > 0 && isspace((unsigned char)str[len - 1])) {
+        str[len - 1] = '\0';
+        len--;
+    }
+}
+/**
+ * @brief Parses a raw argument string into a structured ParsedArgs object.
+ * * Scans the string for "Key=Value" patterns. It validates:
+ * - ID must be numeric and 7 digits.
+ * - Mark must be a valid float between 0 and 100.
+ * - Keys are case-insensitive.
+ * * @param raw_args The string containing arguments (excluding the command keyword).
+ * @param out_args Pointer to the structure where parsed data will be stored.
+ * @param error_msg Buffer to store human-readable error descriptions if parsing fails.
+ * @return STATUS_OK on success, or ERROR_INVALID_FORMAT on failure.
+ */
 
 StatusCode parse_kv_args(const char *raw_args, ParsedArgs *out_args, char *error_msg) {
     memset(out_args, 0, sizeof(ParsedArgs));
@@ -57,7 +94,13 @@ StatusCode parse_kv_args(const char *raw_args, ParsedArgs *out_args, char *error
 
         *eq_pos = '\0'; 
         char *key = cursor;
+        trim_trailing_space(key);
         char *value_start = eq_pos + 1;
+
+        while (*value_start && isspace((unsigned char)*value_start)) {
+            value_start++;
+        }
+        trim_trailing_space(value_start);
 
         if(is_first_pair){
             if (!strings_equal_ci(key, "ID")) {

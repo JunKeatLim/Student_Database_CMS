@@ -1,3 +1,12 @@
+/**
+ * @file cli_parser.h
+ * @brief Key-Value pair parser for complex commands.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ * * Provides functionality to parse argument strings in the format 
+ * "ID=123 Name=John Mark=90.0". It handles field validation and extraction.
+ */
+
 #ifndef CLI_PARSER_H
 #define CLI_PARSER_H
 

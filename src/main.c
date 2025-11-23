@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "commands/undo_command.h" // Seriously go and put the undo struct somewhere else.
+#include "commands/undo_command.h"
 #include "file_io.h"
 #include "utils.h"
 #include "commands/commands.h"
@@ -13,7 +13,18 @@
 #include "models/database_context.h"
 
 
-
+/**
+ * @file main.c
+ * @brief Application Entry Point.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ * * This file contains the main execution loop of the Student Management System (CMS).
+ * It handles:
+ * 1. Initialization of core data structures (StudentTable, HashTable, etc.).
+ * 2. The user login workflow.
+ * 3. The Read-Eval-Print Loop (REPL) for processing CLI commands.
+ * 4. Graceful shutdown and memory cleanup.
+ */
 
 int main(){
     DatabaseMetaData db_metadata = {0};

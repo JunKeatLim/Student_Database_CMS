@@ -1,9 +1,21 @@
+/**
+ * @file login.c
+ * @brief Implementation of the authentication system.
+ * @author P5-1 Team
+ * @date 2025-11-23
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "login.h"
 #include "commands/commands.h"
 
+/**
+ * @brief Initializes the login table with default capacity.
+ * @param login_table Pointer to the LoginTable to initialize.
+ * @return 0 on success, non-zero on failure.
+ */
 int init_login_table(LoginTable *login_table){
 
 
@@ -20,6 +32,13 @@ int init_login_table(LoginTable *login_table){
 
 }
 
+/**
+ * @brief Adds a new login record to the login table.
+ * Resizes the internal array if necessary.
+ * @param login_table Pointer to the LoginTable.
+ * @param new_login The Login record to add.
+ * @return 0 on success, non-zero on failure.
+ */
 int add_login_to_login_table(LoginTable *login_table, Login new_login){
 
     if (!login_table) return 1;
@@ -48,7 +67,15 @@ int add_login_to_login_table(LoginTable *login_table, Login new_login){
 
 }
 
-//Function for login
+/**
+ * @brief Validates user credentials against the loaded login table.
+ * * If the email and password match a record, it prints a welcome message
+ * listing available commands based on the user's role (Staff/Student).
+ * * @param login_table The table containing all valid user credentials.
+ * @param inputEmail The email provided by the user.
+ * @param inputPassword The password provided by the user.
+ * @return Pointer to the userType string ("Staff" or "Student") on success, NULL on failure.
+ */
 char *check_login(LoginTable *login_table, char *inputEmail, char *inputPassword)
 {
     _Bool emailFound = 0;
