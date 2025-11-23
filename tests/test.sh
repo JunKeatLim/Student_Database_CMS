@@ -2,7 +2,7 @@
 # run_full_cms_test.sh
 # Clean CMS automated test with tabular output
 
-set timeout 30
+set timeout 10
 log_user 0  ;# suppress normal output
 
 # Spawn CMS

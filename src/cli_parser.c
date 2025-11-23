@@ -153,12 +153,12 @@ StatusCode parse_kv_args(const char *raw_args, ParsedArgs *out_args, char *error
         // Assign to out_args based on key
         if (strings_equal_ci(key, "ID")) {
             if (strlen(value) != 7) {
-                if (error_msg) snprintf(error_msg, 256, "ID must be exactly 7 digits (Got %zu)", strlen(value));
+                if (error_msg) snprintf(error_msg, 256, "ID must be exactly 7 digits (Got %zu)\n", strlen(value));
                 return ERROR_INVALID_FORMAT;
             }
             for (int i = 0; i < 7; i++) {
                 if (!isdigit((unsigned char)value[i])) {
-                    if (error_msg) snprintf(error_msg, 256, "ID must contain only numbers (0-9)");
+                    if (error_msg) snprintf(error_msg, 256, "ID must contain only numbers (0-9)\n");
                     return ERROR_INVALID_FORMAT;
                 }
             }
