@@ -140,6 +140,6 @@ StatusCode execute_delete_command(CLI_Context *cli_context ,const char *student_
 
 
 
-    printf("CMS: "COLOR_GREEN "Student %s deleted successfully.\n" COLOR_RESET, student_ID);
+    printf("CMS: "COLOR_GREEN "Student %s deleted successfully.\n\n" COLOR_RESET, student_ID);
     return STATUS_OK;
 };

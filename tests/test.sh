@@ -153,7 +153,7 @@ incr test_id
 #insert back to test delete
 send "INSERT ID=9999999 Name=Test_Student Programme=TESTPROG Mark=75\r"
 
-# DELETE with confirmation
+# DELETE 
 send "DELETE ID=9999999\r"
 expect "Type \"Y\" to Confirm or type \"N\" to cancel." { send "Y\r" }
 expect {
@@ -241,9 +241,8 @@ expect {
         set result "FAIL" 
     }
 }
-
-
 expect "P5_1:"
+
 if {$result == "PASS"} {
     incr pass_count
 } else {

@@ -42,7 +42,7 @@ void push_undo(UndoStack *stack, UndoEntry *entry){
 void pop_undo(UndoStack *stack, UndoEntry *entry){
     if (stack->top < 0) return; // empty stack
     *entry = stack->undo_entries[stack->top--]; // <- use ->
-    printf("CMS: Undo-ing last command! \n");
+    printf("\nCMS: Undo-ing last command! \n\n");
 }
 
 int is_undo_empty(UndoStack *stack){
@@ -51,7 +51,7 @@ int is_undo_empty(UndoStack *stack){
 
 void perform_undo(CLI_Context *cli_context){
     if (is_undo_empty(&cli_context->undo_stack)){ // <- pass pointer
-        printf("Nothing to undo.\n");
+        printf("\nCMS: Nothing to undo.\n\n");
         return;
     }
 

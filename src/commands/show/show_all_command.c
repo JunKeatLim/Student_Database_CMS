@@ -51,7 +51,8 @@ static StatusCode display_all_students(StudentTable *student_table)
             student_table->students[i].programme,
             student_table->students[i].mark);
     }
-    printf("-------------------------------------------------------------------\n");
+    printf("-------------------------------------------------------------------\n\n");
+    printf("CMS: "COLOR_GREEN "SHOW ALL SUCCESS" COLOR_RESET "\n\n");
 
     return STATUS_OK;
 }

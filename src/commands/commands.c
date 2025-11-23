@@ -91,7 +91,7 @@ void command_parser(const char *cmd, const char *userType, CLI_Context *cli_cont
  */
 void handle_show_command(const char *user_cmd,CLI_Context *cli_context){
     if (cli_context->is_database_open == 0){
-        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!\n");
         return;
     }
     char copy[MAX_COMMAND_LENGTH];
@@ -187,7 +187,7 @@ void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
     StatusCode status = execute_open_command(cli_context->student_table, cli_context->hash_table, cli_context->db_metadata);
     
     if (status == STATUS_OK) {
-        printf("CMS: " COLOR_GREEN "Database file opened successfully.\n" COLOR_RESET);
+        printf("CMS: " COLOR_GREEN "Database file opened successfully.\n\n" COLOR_RESET);
         cli_context->is_database_open = 1;
     } else {
         cli_context->is_database_open = 0;
@@ -202,7 +202,7 @@ void handle_open_command(const char *user_cmd,CLI_Context *cli_context){
  */
 void handle_delete_command(const char *user_cmd, CLI_Context *cli_context) {
     if (cli_context->is_database_open == 0) {
-        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!\n");
         return;
     }
 
@@ -220,16 +220,16 @@ void handle_delete_command(const char *user_cmd, CLI_Context *cli_context) {
 
     // Check for ID
     if (!(args.fields_present_flags & FIELD_ID)) {
-        print_status_message(ERROR_MISSING_ARGUMENTS, "DELETE command requires an ID (e.g., ID=123)");
+        print_status_message(ERROR_MISSING_ARGUMENTS, "DELETE command requires an ID (e.g., ID=123)\n");
         return;
     }
     // Execute
     StatusCode status = execute_delete_command(cli_context, args.ID);
     
     if (status == STATUS_OK) {
-        print_status_message(STATUS_OK, "Student deleted successfully.");
+        print_status_message(STATUS_OK, "Student deleted successfully.\n");
     } else {
-        print_status_message(status, "Delete failed");
+        print_status_message(status, "Delete failed\n");
     }
 }
 
@@ -241,7 +241,7 @@ void handle_delete_command(const char *user_cmd, CLI_Context *cli_context) {
 void handle_insert_command(const char *user_cmd, CLI_Context *cli_context) {
 
     if (cli_context->is_database_open == 0) {
-        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!\n");
         return;
     }
 
@@ -257,7 +257,7 @@ void handle_insert_command(const char *user_cmd, CLI_Context *cli_context) {
     // Check for Missing Arguments
     int required = FIELD_ID | FIELD_NAME | FIELD_PROGRAMME | FIELD_MARK;
     if ((args.fields_present_flags & required) != required) {
-        print_status_message(ERROR_MISSING_ARGUMENTS, "INSERT requires all fields");
+        print_status_message(ERROR_MISSING_ARGUMENTS, "INSERT requires all fields\n");
         return;
     }
 
@@ -271,7 +271,7 @@ void handle_insert_command(const char *user_cmd, CLI_Context *cli_context) {
     StatusCode status = execute_insert_command(cli_context ,&new_student);
     
     if (status == STATUS_OK) {
-        print_status_message(STATUS_OK, "Student inserted successfully.");
+        print_status_message(STATUS_OK, "Student inserted successfully.\n");
     } else {
         print_status_message(status, args.ID);
     }
@@ -284,7 +284,7 @@ void handle_insert_command(const char *user_cmd, CLI_Context *cli_context) {
  */
 void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
     if (cli_context->is_database_open == 0) {
-        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!\n");
         return;
     }
     ParsedArgs args;
@@ -298,19 +298,19 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
         if (strlen(error_message) > 0){
             print_status_message(parse_status, error_message);
         } else{
-            print_status_message(parse_status, "UPDATE parsing failed (Unknown error).");
+            print_status_message(parse_status, "UPDATE parsing failed (Unknown error).\n");
         }
         return;
     }
 
     // Check for Required ID
     if (!(args.fields_present_flags & FIELD_ID)) {
-        print_status_message(ERROR_MISSING_ARGUMENTS, "UPDATE command requires an ID (e.g., ID=123)");
+        print_status_message(ERROR_MISSING_ARGUMENTS, "UPDATE command requires an ID (e.g., ID=123)\n");
         return;
     }
 
     if (query_student_from_hashmap(args.ID, cli_context->hash_table) == -1) {
-        print_status_message(ERROR_STUDENT_NOT_FOUND, "Update failed");
+        print_status_message(ERROR_STUDENT_NOT_FOUND, "Update failed\n");
         return;
     }
 
@@ -318,7 +318,7 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
     int updateable_fields = FIELD_NAME | FIELD_PROGRAMME | FIELD_MARK;
     
     if (!(args.fields_present_flags & updateable_fields)) {
-        print_status_message(ERROR_MISSING_ARGUMENTS, "Please input fields to update (Name, Programme, or Mark).");
+        print_status_message(ERROR_MISSING_ARGUMENTS, "Please input fields to update (Name, Programme, or Mark).\n");
         return;
     }
 
@@ -344,9 +344,9 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
     StatusCode status = execute_update_student_command(cli_context, &params);
     
     if (status == STATUS_OK) {
-        print_status_message(STATUS_OK, "Student record updated successfully.");
+        print_status_message(STATUS_OK, "Student record updated successfully.\n");
     } else {
-        print_status_message(status, "Update failed");
+        print_status_message(status, "Update failed\n");
     }
 }
 
@@ -358,7 +358,7 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
 void handle_query_command(const char *user_cmd, CLI_Context *cli_context){
 
     if (cli_context->is_database_open == 0){
-        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!\n");
         return;
     }
 
@@ -376,7 +376,7 @@ void handle_query_command(const char *user_cmd, CLI_Context *cli_context){
 
     // Check if ID is present
     if (!(args.fields_present_flags & FIELD_ID)) {
-        print_status_message(ERROR_MISSING_ARGUMENTS, "QUERY command requires an ID (e.g., QUERY ID=123)");
+        print_status_message(ERROR_MISSING_ARGUMENTS, "QUERY command requires an ID (e.g., QUERY ID=123)\n");
         return;
     }
 
@@ -400,14 +400,14 @@ void handle_save_command(const char *user_cmd,CLI_Context *cli_context){
 
     (void)user_cmd;
     if (cli_context->is_database_open == 0){
-        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!");
+        print_status_message(ERROR_DATABASE_NOT_OPEN, "Do OPEN first!\n");
         return;
     }
     StatusCode status = execute_save_command(cli_context->student_table);
     if (status == STATUS_OK) {
-        print_status_message(STATUS_OK, "File is saved successfully.");
+        print_status_message(STATUS_OK, "File is saved successfully.\n");
     } else {
-        print_status_message(status, "Error saving file.");
+        print_status_message(status, "Error saving file.\n");
     }
 };
 
@@ -453,14 +453,14 @@ void open_login_database(LoginTable *login_table)
     if (!login_file_ptr)
     {
         //printf("CMS: "COLOR_RED "Failed" COLOR_RESET "to open login file\n");
-        print_status_message(ERROR_FILE_NOT_FOUND, "login file");
+        print_status_message(ERROR_FILE_NOT_FOUND, "login file\n");
         return;
     }
 
     if(init_login_table(login_table))
     {
         //perror("Error: failed to initialize login table\n");
-        print_status_message(ERROR_MALLOC_FAILED, "Failed to initialize login table");
+        print_status_message(ERROR_MALLOC_FAILED, "Failed to initialize login table\n");
         return;
     }
 
@@ -471,7 +471,7 @@ void open_login_database(LoginTable *login_table)
         if (add_login_to_login_table(login_table, temp_login) != 0)
         {
             //printf("CMS: Failed to add login - error.\n");
-            print_status_message(ERROR_MALLOC_FAILED, "Failed to add login");
+            print_status_message(ERROR_MALLOC_FAILED, "Failed to add login\n");
             continue;
         }
     }

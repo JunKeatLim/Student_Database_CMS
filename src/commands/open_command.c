@@ -53,7 +53,7 @@ static void load_students_from_file(FILE *database_file_ptr, StudentTable *stude
         valid_count++;
     }
 
-    printf("CMS: " COLOR_GREEN "%d valid records loaded" COLOR_RESET ", %d invalid record(s) skipped.\n",valid_count, invalid_count);
+    printf("\nCMS: " COLOR_GREEN "%d valid records loaded" COLOR_RESET ", %d invalid record(s) skipped.\n",valid_count, invalid_count);
 }
 
 

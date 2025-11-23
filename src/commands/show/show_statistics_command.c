@@ -144,18 +144,19 @@ StatusCode execute_advanced_statistics(StudentTable *student_table){
         else if (range_start >= 50) bar_color = COLOR_YELLOW;
 
         // Print Range Label
-        printf("%2d - %-3d | ", range_start, range_end);
+        printf("%2d - %-3d |", range_start, range_end);
         
         // Switch to color
         printf("%s", bar_color);
 
         // total students for histogram scaling
         int total_student = student_table->row_count;
-
+        const int GRAPH_WIDTH = 38;
         // Draw Bar (Scaled to max 30 characters wide)
         int bar_length = 0;
-        if (max_bin_count > 0) {
-            bar_length = (count * 30) / total_student;
+        if (max_bin_count > 0 && total_student > 0) {
+            // CHANGE 1: Use 38 (GRAPH_WIDTH) instead of 30 for the math
+            bar_length = (count * GRAPH_WIDTH) / total_student;
         }
         // If there is a count but bar is too small to see, show at least 1 char
         if (count > 0 && bar_length == 0) bar_length = 1;
@@ -165,13 +166,13 @@ StatusCode execute_advanced_statistics(StudentTable *student_table){
         }
         
         // Fill remaining space with empty spaces for alignment
-        for (int s = bar_length; s < 30; s++) {
+        for (int s = bar_length; s <GRAPH_WIDTH; s++) {
             printf(" ");
         }
 
         // Reset color and print numbers
         printf(COLOR_RESET);
-        printf(" | %-4d  (%5.1f%%)\n", count, percentage);
+        printf("| %-4d  (%5.1f%%)\n", count, percentage);
     }
     printf("\n");
     return STATUS_OK;

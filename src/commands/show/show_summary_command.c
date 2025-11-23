@@ -146,12 +146,13 @@ StatusCode execute_show_student_summary(StudentTable *student_table){
     }
 
     printf("\n");
-    printf("CMS: "COLOR_GREEN "SHOW SUMMARY SUCCESS" COLOR_RESET "\n");
     printf("Total number of students currently: %d\n", student_table->row_count);
     printf("Average mark of students: %.2f\n", student_summary.average_student_mark);
     print_mark_info("Highest mark",&student_summary.highest_student,student_summary.highest_count);
     print_mark_info("Lowest mark",&student_summary.lowest_student,student_summary.lowest_count);
     printf("\n");
+    printf("CMS: "COLOR_GREEN "SHOW SUMMARY SUCCESS" COLOR_RESET "\n");
+
     return STATUS_OK;
 }
 
