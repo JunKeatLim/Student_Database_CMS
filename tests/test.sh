@@ -234,7 +234,7 @@ if {$result == "PASS"} {
     incr fail_count
 }
     puts [format "%-10s %-25s %-35s %-55s %-47s %-8s" \
-    "TC$test_id" "Insert negative mark" "INSERT ID=676768 Mark=-5" " Invalid format: Mark must be between 0 and 100" "Verify non negative marks" $result]
+    "TC$test_id" "Insert negative mark" "INSERT ID=676768 Mark=-5" "Invalid format: Mark must be between 0 and 100" "Verify non negative marks" $result]
 incr test_id
 
 # INSERT mark >100
@@ -250,7 +250,7 @@ if {$result == "PASS"} {
     incr fail_count
 }
     puts [format "%-10s %-25s %-35s %-55s %-47s %-8s" \
-    "TC$test_id" "Insert mark >100" "INSERT ID=676769 Mark=9999" " Invalid format: Mark must be between 0 and 100" "Boundary test" $result]
+    "TC$test_id" "Insert mark >100" "INSERT ID=676769 Mark=9999" "Invalid format: Mark must be between 0 and 100" "Boundary test" $result]
 incr test_id
 
 # INSERT empty name
