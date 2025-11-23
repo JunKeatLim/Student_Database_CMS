@@ -21,18 +21,17 @@ StatusCode execute_query_command(StudentTable *student_table, HashTable *hash_ta
     }
 
     if (student_ID == NULL || strlen(student_ID) == 0 ){
-        printf("CMS: Missing student ID for QUERY command.\n");
         return ERROR_MISSING_ARGUMENTS;
     }
 
     // Use hash map to get student
     int index_of_student = query_student_from_hashmap(student_ID, hash_table);
     if (index_of_student == -1){
-        printf("CMS: The record with ID=%s does not exist\n", student_ID);
         return ERROR_STUDENT_NOT_FOUND;
     }
     Student *queried_student = &student_table->students[index_of_student];
 
+    printf("\n");
     printf("CMS: The record with ID=%s is found in the data table\n", student_ID);
     printf("%-10s %-20s %-25s %-8s \n", "ID", "Name", "Programme", "Mark");
     printf("%-10s %-20s %-25s %-8.2f \n", 

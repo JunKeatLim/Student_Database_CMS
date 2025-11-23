@@ -88,7 +88,13 @@ StatusCode parse_kv_args(const char *raw_args, ParsedArgs *out_args, char *error
 
         char *eq_pos = strchr(cursor, '=');
         if (!eq_pos) {
-            if (error_msg) snprintf(error_msg, 256, "Missing '=' after key");
+            if (error_msg) {
+                if (is_first_pair) {
+                    snprintf(error_msg, 256, "Strict format: 'ID' must be the first field.");
+                } else {
+                    snprintf(error_msg, 256, "Missing '=' after key");
+                }
+            }
             return ERROR_INVALID_FORMAT;
         }
 

@@ -27,6 +27,7 @@
 #include "models/database_meta.h"
 #include "file_io.h"
 #include "cli_parser.h"
+#include "models/hash_table.h"
 
 // flags for insert and update command parsers
 #define FOUND_ID    (1 << 0)
@@ -305,6 +306,11 @@ void handle_update_command(const char *user_cmd, CLI_Context *cli_context) {
     // Check for Required ID
     if (!(args.fields_present_flags & FIELD_ID)) {
         print_status_message(ERROR_MISSING_ARGUMENTS, "UPDATE command requires an ID (e.g., ID=123)");
+        return;
+    }
+
+    if (query_student_from_hashmap(args.ID, cli_context->hash_table) == -1) {
+        print_status_message(ERROR_STUDENT_NOT_FOUND, "Update failed");
         return;
     }
 
