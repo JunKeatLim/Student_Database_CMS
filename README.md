@@ -1,4 +1,4 @@
-# 🎓 Student Management System (CMS)
+# 🎓 Class Management System Database (CMS Database)
 
 A robust, C-based Command Line Interface (CLI) application designed to manage student records efficiently using advanced data structures.
 
@@ -10,14 +10,14 @@ This system performs comprehensive management of student records, implementing c
 
 ## 🚀 Features
 
-* 📝 **Core CRUD Operations**: Insert, Query, Update, and Delete student records with validation
-* 🔎 **Fast Lookups**: Utilizes Hash Tables for O(1) student retrieval by ID
-* 📊 **Advanced Analytics**: Calculate Mean, Median, Mode, Variance, and Standard Deviation
-* 📉 **Visualizations**: Generates ASCII Histograms to visualize mark distributions
-* 💾 **Data Persistence**: `OPEN` and `SAVE` commands to handle database files (`.txt`)
-* ↩️ **Undo Capability**: Stack-based Undo functionality to revert accidental changes
-* 🔢 **Sorting**: View students sorted by ID, Name, or Mark in ascending/descending order
-* 🔐 **Access Control**: Role-based permissions differentiating between **Staff** (Write access) and **Student** (Read-only)
+* **Core CRUD Operations**: Insert, Query, Update, and Delete student records with validation
+* **Fast Lookups**: Utilizes Hash Tables for O(1) student retrieval by ID
+* **Advanced Analytics**: Calculate Mean, Median, Mode, Variance, and Standard Deviation
+* **Visualizations**: Generates ASCII Histograms to visualize mark distributions
+* **Data Persistence**: `OPEN` and `SAVE` commands to handle database files (`.txt`)
+*  **Undo Capability**: Stack-based Undo functionality to revert accidental changes
+* **Sorting**: View students sorted by ID, Name, or Mark in ascending/descending order
+* **Access Control**: Role-based permissions differentiating between **Staff** (Write access) and **Student** (Read-only)
 
 ---
 
@@ -62,12 +62,15 @@ Ensure you have the GCC compiler installed.
 
 ### 3\. Compile the project
 
-
+```bash
+gcc   -Wall -Wextra -g -I includes  -c src/cli_parser.c -o build/cli_parser.o
+gcc   -Wall -Wextra -g -I includes   build/cli_parser.o  build/cli_tokenizer.o  build/commands/commands.o  build/commands/delete_command.o  build/commands/insert_command.o  build/commands/open_command.o  build/commands/query_command.o  build/commands/save_command.o  build/commands/show/show_all_command.o  build/commands/show/show_sort_command.o  build/commands/show/show_statistics_command.o  build/commands/show/show_summary_command.o  build/commands/undo_command.o  build/commands/update_command.o  build/constants.o  build/file_io.o  build/login.o  build/main.o  build/models/hash_table.o  build/models/student_table.o  build/utils.o  -o myapp 
+```
 
 ### 4\. Run the application
 
 ```bash
-./myapp
+./myapp.exe
 ```
 
 -----
@@ -80,7 +83,6 @@ To validate the results:
 
   * Professors or developers can run the regression suite located in `/tests`.
   * Ensure `expect` is installed:
-
 <!-- end list -->
 
 ```bash
@@ -88,7 +90,6 @@ sudo apt-get install expect  # On Ubuntu/Debian
 ```
 
   * Run the automated test script:
-
 <!-- end list -->
 
 ```bash
@@ -122,8 +123,7 @@ Range    | Graph                                | Count  (%)
 
 ## 👨‍💻 Authors
 
-  * **P5-1 Team** – Developers & Researchers
-  * **(Optional)**
+  * **P5-1 Team** – Developers
 
 -----
 
@@ -137,6 +137,3 @@ Range    | Graph                                | Count  (%)
 ## 📜 License
 
 This project is for **academic purposes only**.
-
-```
-```
