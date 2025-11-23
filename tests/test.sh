@@ -57,7 +57,31 @@ run_test test_id "Open database" "OPEN" "opened successfully" "Verify OPEN funct
 run_test test_id "Show all records" "SHOW ALL" "No..*ID.*Student Name" "Testing SHOW ALL function"
 run_test test_id "Show summary" "SHOW SUMMARY" "Total number of students" "Testing SUMMARY function"
 run_test test_id "Show statistics" "SHOW STATISTICS" "Median mark:" "Testing STATISTICS function"
-run_test test_id "Query existing ID" "QUERY ID=2301234" "record with ID=2301234" "Testing QUERY function"
+
+# QUERY test
+set result "FAIL"
+set command_output "CMS: The record with ID=2500584 is found in the data table"
+
+send "QUERY ID=2500584\r"
+
+# Use -re to match the full expected line, allowing for any output (like the initial \n) before it.
+expect {
+    -re ".*$command_output.*P5_1:" { 
+        set result "PASS"
+    }
+    timeout { 
+        set result "FAIL"
+    }
+}
+
+if {$result == "PASS"} {
+    incr pass_count
+} else {
+    incr fail_count
+}
+    puts [format "%-10s %-25s %-35s %-55s %-47s %-8s" \
+    "TC$test_id" "Query ID" "QUERY ID=2500584" "Found record, next prompt" "Query test" $result]
+incr test_id
 
 # INSERT new record
 send "INSERT ID=9999999 Name=Test_Student Programme=TESTPROG Mark=75\r"
