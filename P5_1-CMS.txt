@@ -3,4 +3,6 @@ Authors: Erfan, Chee Long, Jun Keat, Joel, Jia Rong
 
 Table Name: StudentRecords
 ID	Name	Programme	Mark
-
+2500710	John Doe	Applied Fintech	50.0
+2500725	Zarra Ong	Software Engineering	75.0
+2500799	Apple Lee	Applied AI	60.0

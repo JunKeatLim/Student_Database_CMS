@@ -57,7 +57,17 @@ int cmp_programme_desc(const void *a, const void *b) {
 int cmp_mark_asc(const void *a, const void *b) {
     Student *s1 = *(Student **)a;
     Student *s2 = *(Student **)b;
-    return (s1->mark > s2->mark) - (s1->mark < s2->mark);
+    
+    if (s1->mark < s2->mark){
+        return -1; // s1 comes before s2
+    }
+    else if (s1->mark > s2->mark){
+        return 1;
+    }
+    else {
+        return 0;
+    }
+
 }
 /** @brief Compare two Student pointers by Mark (Descending). */
 int cmp_mark_desc(const void *a, const void *b) {
@@ -107,11 +117,28 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
        student_sort_cache->num_students == student_table->row_count ){
 
         // Using cache sorted array!
-        // Make for insert , delete and update i must update the sort cache isvalid flag      
+        // Make for insert , delete and update i must update the sort cache isvalid flag
+        printf("\n");
+        printf("CMS: "COLOR_GREEN "SHOW ALL SORTED SUCCESS" COLOR_RESET "\n");
+        printf("Sorted by %s in %s order:\n", field, order);
+        printf("\n");
+        printf("\n%-4s %-10s %-20s %-25s %-5s\n",
+                "No.",
+                "ID",
+                "Student Name", 
+                "Programme", 
+                "Mark");
+        printf("-----------------------------------------------------------\n");      
         for (int i = 0; i < student_sort_cache->num_students; i++){
             Student *student = student_sort_cache->sorted_students[i];
-            printf("%s %s %s %.2f\n", student->ID, student->name, student->programme, student->mark);
+            printf("%-4d %-10s %-20s %-25s %-5.1f\n",
+            i+1,
+            student->ID,
+            student->name,
+            student->programme,
+            student->mark);
         }
+        printf("\n");
         return STATUS_OK;
 
     }
@@ -123,6 +150,8 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
     if (!student_sort_cache->sorted_students) {
         return ERROR_NULL_POINTER;
     }
+
+    student_sort_cache->num_students = student_table->row_count;
 
     strncpy(student_sort_cache->last_field, field, MAX_SORT_FIELD_LENGTH);
     student_sort_cache->last_field[MAX_SORT_FIELD_LENGTH - 1] = '\0';
