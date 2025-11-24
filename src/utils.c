@@ -82,7 +82,6 @@ void safe_read_command(char *buffer, size_t size){
  * @param count Number of students sharing this mark (for ties).
  */
 void print_mark_info(const char* label, const Student *student, int count){
-    printf("%s %d\n",label, count);
     if (count == 1) {
         printf("%s: %s (%.1f)\n", label, student->name, student->mark);
     } else {
