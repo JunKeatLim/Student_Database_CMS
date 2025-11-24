@@ -124,9 +124,10 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
         return ERROR_NULL_POINTER;
     }
 
-    student_sort_cache->num_students = student_table->row_count;
-    strcpy(student_sort_cache->last_field, field);
-    strcpy(student_sort_cache->last_order, order);
+    strncpy(student_sort_cache->last_field, field, MAX_SORT_FIELD_LENGTH);
+    student_sort_cache->last_field[MAX_SORT_FIELD_LENGTH - 1] = '\0';
+    strncpy(student_sort_cache->last_order, order, MAX_SORT_ORDER_LENGTH);
+    student_sort_cache->last_order[MAX_SORT_ORDER_LENGTH - 1] = '\0';
 
     for (int i = 0; i < student_table->row_count; i++){
         student_sort_cache->sorted_students[i] = &student_table->students[i];
@@ -154,7 +155,8 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
     printf("CMS: "COLOR_GREEN "SHOW ALL SORTED SUCCESS" COLOR_RESET "\n");
     printf("Sorted by %s in %s order:\n", field, order);
     printf("\n");
-    printf("%-10s %-20s %-25s %-5s\n",
+    printf("\n%-4s %-10s %-20s %-25s %-5s\n",
+            "No.",
             "ID",
             "Student Name", 
             "Programme", 
@@ -162,7 +164,12 @@ StatusCode execute_show_all_sorted(StudentTable *student_table,StudentSortCache 
     printf("-----------------------------------------------------------\n");
     for(int i = 0; i < student_table->row_count; i++){
         Student *student = student_sort_cache->sorted_students[i];
-        printf("%-10s %-20s %-25s %-5.2f\n" ,student->ID, student->name, student->programme, student->mark);
+        printf("%-4d %-10s %-20s %-25s %-5.1f\n",
+            i+1,
+            student->ID,
+            student->name,
+            student->programme,
+            student->mark);
     }
     printf("\n");
     return STATUS_OK;
